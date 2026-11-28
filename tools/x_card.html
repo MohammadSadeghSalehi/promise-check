@@ -7,8 +7,10 @@
 :root{--ink:#0B0A10;--text:#F3F0FA;--mute:#9C96AE;--lilac:#B8A6FF;--kept:#D4FF3A;--broken:#FF5A3C}
 *{box-sizing:border-box;margin:0}
 html,body{width:1600px;height:900px}
-body{background:radial-gradient(70% 60% at 30% 20%,rgba(184,166,255,.20),transparent 60%),
-  radial-gradient(50% 50% at 85% 80%,rgba(212,255,58,.10),transparent 60%),var(--ink);
+html{background:var(--ink)}
+/* One studio light (Grok's sweep), darkened only where the type sits. */
+body{background:linear-gradient(180deg,rgba(11,10,16,.15) 0%,rgba(11,10,16,.35) 40%,rgba(11,10,16,.8) 72%,rgba(11,10,16,.96) 100%),
+  url(../assets/bg2/backdrop.jpg) center top/cover no-repeat;
   color:var(--text);font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:72px;-webkit-font-smoothing:antialiased}
 .stage{display:flex;align-items:center;gap:36px}
@@ -37,7 +39,6 @@ body{background:radial-gradient(70% 60% at 30% 20%,rgba(184,166,255,.20),transpa
 .btnwrap{position:relative}
 .btnwrap .btn{font-size:22px;padding:12px 18px;border-radius:14px;display:inline-block;white-space:nowrap;
   box-shadow:0 0 0 4px var(--ink),0 0 0 7px var(--kept),0 0 50px 10px rgba(212,255,58,.22)}
-body::before{content:"";position:fixed;inset:0;background:url(../assets/bg/backdrop.jpg) center/cover no-repeat;opacity:.6;z-index:-1}
 h1{font-size:72px;line-height:1.05;letter-spacing:-.035em;font-weight:700;text-align:center}
 h1 span{color:var(--lilac)}
 .brand{position:absolute;left:64px;bottom:52px;font-size:22px;font-weight:600;letter-spacing:-.01em;color:var(--mute)}
