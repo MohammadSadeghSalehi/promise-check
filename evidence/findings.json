@@ -9,7 +9,9 @@
   "shows": "STORE STOCK CHECKER",
   "shot": "next_08_crop.jpg",
   "checked": "28 Nov 2026",
-  "full": "next_08.jpg"
+  "full": "next_08.jpg",
+  "step": 2,
+  "fix": "Click 'STORE STOCK CHECKER'"
  },
  {
   "company": "National Express",
@@ -21,7 +23,9 @@
   "shows": "Search",
   "shot": "natex_10_crop.jpg",
   "checked": "28 Nov 2026",
-  "full": "natex_10.jpg"
+  "full": "natex_10.jpg",
+  "step": 6,
+  "fix": "Click 'Search' to continue"
  },
  {
   "company": "SNCF Connect",
@@ -33,7 +37,9 @@
   "shows": "See prices",
   "shot": "sncf_14_crop.jpg",
   "checked": "28 Nov 2026",
-  "full": "sncf_14.jpg"
+  "full": "sncf_14.jpg",
+  "step": 3,
+  "fix": "Enter the passenger information and click 'See prices'"
  },
  {
   "company": "National Rail",

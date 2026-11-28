@@ -160,6 +160,11 @@ def run_once(sweep_id, slug, art, attempt):
                     card["shot"] = d["image"].get("source")
                     card["page"] = (d.get("metadata") or {}).get("title")
                 elif kind == "policy_event":
+                    for req in d.get("tool_reqs") or []:
+                        a = req.get("args") or {}
+                        if isinstance(a.get("x"), (int, float)) and isinstance(a.get("y"), (int, float)):
+                            card["act"] = {"x": a["x"], "y": a["y"], "what": str(a.get("element") or req.get("tool_name") or "")[:80],
+                                           "n": card.get("steps_taken", 0) + 1}
                     thought = (d.get("reasoning_content") or d.get("content") or "").strip()
                     if thought:
                         card["thoughts"] = (card.get("thoughts") or [])[-3:] + [thought[:240]]
@@ -371,7 +376,7 @@ h2{font-size:1.75rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 .4rem}p{co
 label{overflow-wrap:anywhere;display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;transition:transform 100ms ease-out}
 label:active,button:active{transform:scale(.97)}input{width:22px;height:22px;accent-color:var(--lilac);flex:none;margin-top:2px}
 button{width:100%;margin-top:14px;padding:17px;font:600 1.1rem system-ui;border:0;border-radius:16px;background:var(--lilac);color:#140f24;transition:transform 100ms ease-out}
-.done{font-size:1.6rem;line-height:1.2;letter-spacing:-.02em;margin-top:24vh;text-align:center}.done p{font-size:1.05rem;letter-spacing:0;margin:1rem auto 0;max-width:30ch}.done a{display:inline-block;margin-top:1.5rem;color:var(--lilac);font-size:1rem}</style>"""
+.done{font-size:1.6rem;line-height:1.2;letter-spacing:-.02em;margin-top:24vh;text-align:center}.done p{font-size:1.05rem;letter-spacing:0;margin:1rem auto 0;max-width:30ch}.done a{display:inline-block;margin-top:1.1rem;color:var(--lilac);font-size:1rem}.done a.watch{margin-top:1.8rem;padding:14px 26px;border-radius:14px;background:var(--lilac);color:#140f24;font-weight:600;text-decoration:none}</style>"""
 RELEASE_PAGE = PHONE_STYLE + """<title>Ship a release</title><h2>Ship a secret release to Brewbox</h2><p>Pick any changes, or none. The agents don't know what you chose.</p><form method=post action=/release>__BOXES__<button>Ship secret release</button></form>"""
 RELEASE_DONE = PHONE_STYLE + """<title>Release</title><div class=done>__MSG__</div>"""
 
@@ -478,7 +483,7 @@ class Handler(BaseHTTPRequestHandler):
                 for k in release:
                     release[k] = k in form
             start_sweep()
-            return self.send(RELEASE_DONE.replace("__MSG__", "Release shipped.<p>Three agents are now reading Brewbox's help articles. Look at the big screen: they'll find what you changed in about a minute.</p><a href=/release>Ship another</a>"))
+            return self.send(RELEASE_DONE.replace("__MSG__", "Release shipped.<p>Three agents are now reading Brewbox's help articles. They'll find what you changed in about a minute.</p><a href=/ class=watch>Watch it live</a><br><a href=/release>Ship another</a>"))
         if u.path == "/api/sweep":
             which = form.get("set", ["demo"])[0]
             if which == "voice" and not eleven_key():
