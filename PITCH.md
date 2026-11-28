@@ -20,9 +20,9 @@ Amber: "Step 2 says click Cancel subscription, and it isn't there." The agent fo
 
 Red: "Customers cannot pause." The words are fine; the feature fails. It proposes an incident with the screenshot and the replay. *(Voice alert plays.)* Customer tickets so far: zero.
 
-## 1:30 Narrated guides too (one sentence, only if time allows)
+## 1:30 Voice and video (two sentences)
 
-Narrated guides go stale as well. ElevenLabs transcribes the narration, the agent checks it the same way, and when you approve the fix ElevenLabs records a new voice-over.
+The same instructions are also spoken: in video tutorials, and in the recorded answers your support line plays. ElevenLabs transcribes them, the same H agent checks them on the product, and once you approve the fix, ElevenLabs re-records the narration, which is then transcribed and tested again.
 
 ## 1:40 Real sites
 
@@ -30,7 +30,7 @@ We also ran it read-only on public help articles from UK and European companies.
 
 ## 2:10 Close
 
-Across [3] sandbox sweeps it got [9 of 9] verdicts right, on releases it hadn't seen. *(Update both numbers from the run history after the last rehearsal, misses included.)* Nothing is published and no incident is declared until a person clicks. Your help centre is already your test suite. Promise Check runs it.
+Across [7] sandbox sweeps it got [21 of 21] verdicts right, on releases it hadn't seen. *(Update both numbers from the run history after the last rehearsal, misses included.)* Nothing is published and no incident is declared until a person clicks. Your help centre is already your test suite. Promise Check runs it.
 
 ---
 
@@ -53,6 +53,9 @@ H's Agents API has saved browser profiles and credential vaults, so a staging ac
 
 **"Isn't this just regression testing?"**
 Regression tests cover the flows engineers chose to script. Help articles describe the flows customers actually use, in their own words, and support teams add new ones every week.
+
+**"Where does ElevenLabs come in?"**
+Three places. Scribe turns a narrated guide into steps the agent can test on the live product. After a person approves the fix, text to speech re-records the corrected narration in the same ElevenLabs voice, and the new audio is transcribed and tested again, so the loop closes on the audio itself. And a spoken alert fires when a journey is broken. In the sandbox, a narrated video guide and a recorded support-line answer were both caught going stale; we approved the fix for the video guide, re-recorded it, and it re-checked green. We haven't connected a live ElevenLabs voice agent or real call recordings yet, and the video's picture isn't re-rendered, only its narration.
 
 **"How long does it take?"**
 About 70 to 100 seconds for three articles in parallel, so it fits after each deploy.

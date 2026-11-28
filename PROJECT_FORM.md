@@ -6,7 +6,7 @@ Promise Check
 
 ## Description (Optional)
 
-Your help article says "click Cancel subscription". Then a release renames the button, and the customer following it gets stuck. Promise Check treats help articles as tests. H Company agents follow each one word for word on the live product. If the wording is stale, the agent finds the working route and drafts the correction for a person to approve. If the journey is broken, it proposes an incident for a person to declare. Narrated guides work too: ElevenLabs transcribes the audio and re-records it once the fix is approved. In read-only checks of public sites, it found button labels that no longer match published articles at Next, National Express and SNCF Connect.
+Your help article says "click Cancel subscription". Then a release renames the button, and the customer following it gets stuck. Promise Check treats help articles as tests. H Company agents follow each one word for word on the live product. If the wording is stale, the agent finds the working route and drafts the correction for a person to approve. If the journey is broken, it proposes an incident for a person to declare. Spoken instructions work too: ElevenLabs transcribes video tutorials and support-line answers for the agent to check, then re-voices them once the fix is approved. In read-only checks of public sites, it found button labels that no longer match published articles at Next, National Express and SNCF Connect.
 
 ## Project Image (Optional)
 
