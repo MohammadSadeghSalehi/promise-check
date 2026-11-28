@@ -1,17 +1,60 @@
 [
-  {"company": "Next", "platform": "Zendesk help centre", "verdict": "stale",
-   "article": "What are my delivery options?", "article_url": "https://zendesk.next.co.uk/hc/en-gb/articles/4407489456657-What-are-my-delivery-options",
-   "says": "Click 'Stock Check & Reserve'", "shows": "STORE STOCK CHECKER", "shot": "next_08.jpg", "checked": "28 Nov 2026"},
-  {"company": "National Express", "platform": "Help centre",  "verdict": "stale",
-   "article": "How do I use the journey planner?", "article_url": "https://faq.nationalexpress.com/s/article/How-do-I-use-the-journey-planner-1581438958098",
-   "says": "Click 'Find My Journey' to continue", "shows": "Search", "shot": "natex_10.jpg", "checked": "28 Nov 2026"},
-  {"company": "SNCF Connect", "platform": "Help centre (English)", "verdict": "stale",
-   "article": "Buy and book a train ticket online", "article_url": "https://www.sncf-connect.com/en-en/help/buy-book-train-ticket-online",
-   "says": "Click on 'View prices'", "shows": "See prices", "shot": "sncf_14.jpg", "checked": "28 Nov 2026"},
-  {"company": "National Rail", "platform": "Help centre", "verdict": "kept",
-   "article": "How to use live departures and arrivals", "article_url": "https://www.nationalrail.co.uk/help-and-assistance/how-to-use-live-departures-and-arrivals/",
-   "says": "All five steps", "shows": "Matched", "shot": null, "checked": "28 Nov 2026"},
-  {"company": "Deutsche Bahn", "platform": "bahn.de (German)", "verdict": "kept",
-   "article": "Verkehrsmittel auswählen", "article_url": "https://www.bahn.de/service/fahrplaene/reiseauskunft",
-   "says": "Filter 'Verkehrsmittel'", "shows": "Matched", "shot": null, "checked": "28 Nov 2026"}
+ {
+  "company": "Next",
+  "platform": "Zendesk help centre",
+  "verdict": "stale",
+  "article": "What are my delivery options?",
+  "article_url": "https://zendesk.next.co.uk/hc/en-gb/articles/4407489456657-What-are-my-delivery-options",
+  "says": "Click 'Stock Check & Reserve'",
+  "shows": "STORE STOCK CHECKER",
+  "shot": "next_08_crop.jpg",
+  "checked": "28 Nov 2026",
+  "full": "next_08.jpg"
+ },
+ {
+  "company": "National Express",
+  "platform": "Help centre",
+  "verdict": "stale",
+  "article": "How do I use the journey planner?",
+  "article_url": "https://faq.nationalexpress.com/s/article/How-do-I-use-the-journey-planner-1581438958098",
+  "says": "Click 'Find My Journey' to continue",
+  "shows": "Search",
+  "shot": "natex_10_crop.jpg",
+  "checked": "28 Nov 2026",
+  "full": "natex_10.jpg"
+ },
+ {
+  "company": "SNCF Connect",
+  "platform": "Help centre (English)",
+  "verdict": "stale",
+  "article": "Buy and book a train ticket online",
+  "article_url": "https://www.sncf-connect.com/en-en/help/buy-book-train-ticket-online",
+  "says": "Click on 'View prices'",
+  "shows": "See prices",
+  "shot": "sncf_14_crop.jpg",
+  "checked": "28 Nov 2026",
+  "full": "sncf_14.jpg"
+ },
+ {
+  "company": "National Rail",
+  "platform": "Help centre",
+  "verdict": "kept",
+  "article": "How to use live departures and arrivals",
+  "article_url": "https://www.nationalrail.co.uk/help-and-assistance/how-to-use-live-departures-and-arrivals/",
+  "says": "All five steps",
+  "shows": "Matched",
+  "shot": null,
+  "checked": "28 Nov 2026"
+ },
+ {
+  "company": "Deutsche Bahn",
+  "platform": "bahn.de (German)",
+  "verdict": "kept",
+  "article": "Verkehrsmittel ausw\u00e4hlen",
+  "article_url": "https://www.bahn.de/service/fahrplaene/reiseauskunft",
+  "says": "Filter 'Verkehrsmittel'",
+  "shows": "Matched",
+  "shot": null,
+  "checked": "28 Nov 2026"
+ }
 ]

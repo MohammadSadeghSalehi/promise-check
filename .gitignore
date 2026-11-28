@@ -17,3 +17,7 @@ assets/guides/*.v*.mp3
 assets/grok*/
 assets/bg/log.txt
 assets/bg2/log.txt
+video/scene_*.mp4
+video/list.txt
+video/frames/
+design/

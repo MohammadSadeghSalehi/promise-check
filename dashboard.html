@@ -46,13 +46,14 @@ button.primary:hover{background:#C8BAFF}
 .seg button:only-child{border-radius:12px}.seg button+button{border-left:0}.seg button[hidden]+button{border-left:1px solid var(--line);border-radius:12px}
 .ghost button{background:none;border-color:transparent;color:var(--mute);font-weight:500}
 .ghost button:hover{background:var(--surface-2);color:var(--text)}
+#sound:not(.on){border-color:rgba(255,176,32,.6);color:var(--stale-text)}
 button.on-colour{background:var(--ink);color:var(--text);border-color:transparent}
 button.on-colour:hover{background:#000}
 button.quiet{background:transparent;border-color:rgba(0,0,0,.28);color:inherit}
 button.quiet:hover{background:rgba(0,0,0,.08)}
 
 /* Story strip */
-.story{margin:1.25rem 1.5rem 0;padding:1rem 1.25rem;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.story{max-width:1552px;margin:1.25rem auto 0;width:calc(100% - 3rem);padding:1rem 1.25rem;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 .story .line{font-size:clamp(1.1rem,1.6vw,1.45rem);font-weight:600;letter-spacing:-.01em;line-height:1.3}
 .story b.k{color:var(--kept)}.story b.s{color:var(--stale-text)}.story b.b{color:var(--broken)}
 .pill{font-size:.8rem;font-weight:600;padding:.3rem .7rem;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
@@ -84,7 +85,7 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1
 /* Verdict band: the first thing a judge reads */
 .verdict{border-radius:16px;padding:.95rem 1.05rem;display:flex;flex-direction:column;gap:.7rem}
 .verdict .v{font-size:1.25rem;font-weight:700;letter-spacing:-.015em;line-height:1.25}
-.verdict .why{font-size:1rem;font-weight:500;line-height:1.4}
+.verdict .why{font-size:1rem;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .kept .verdict{background:var(--kept);color:#141A00}
 .stale .verdict{background:var(--stale);color:#1D1300}
 .broken .verdict{background:var(--broken);color:#1F0600}
@@ -124,7 +125,8 @@ li.new{color:var(--kept)}
 .frame .bar span{margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shotwrap{display:grid;aspect-ratio:16/9;overflow:hidden}
 .shotwrap>*{grid-area:1/1}
-.shot{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.shot{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;transform:scale(1.3);transform-origin:18% 0}
+.shot.empty{transform:none}
 .shot.fade{opacity:0;transition:opacity 280ms var(--out)}.shot.fade.on{opacity:1}
 .shot.empty{background:linear-gradient(110deg,#0E0C15 30%,#16131F 50%,#0E0C15 70%) 0 0/200% 100%;animation:shimmer 1.6s linear infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
@@ -175,7 +177,7 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
 .finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
 .find{background:var(--surface-2);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .find .pic{aspect-ratio:16/10;overflow:hidden;display:block;background:#07060B}
-.find .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;transition:transform 400ms var(--spring)}
+.find .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;transition:transform 400ms var(--spring)}
 .find .pic:hover img{transform:scale(1.03)}
 .find .body{padding:.9rem 1rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
 .find .co{font-weight:700;font-size:1.05rem}.find .co small{color:var(--mute);font-weight:500;font-size:.85rem;margin-left:.35rem}
@@ -247,7 +249,7 @@ if (new URLSearchParams(location.search).has("key")) history.replaceState(null, 
 let soundOn = false, notice = "";
 const spoken = new Set(), parts = {};
 let firstTick = true, lastRuns = "", lastScore = "", runCount = -1, lastStory = "";
-function toggleSound(){ soundOn = !soundOn; document.getElementById("sound").textContent = soundOn ? "Alert sound on" : "Turn on alert sound"; }
+function toggleSound(){ soundOn = !soundOn; const b = document.getElementById("sound"); b.textContent = soundOn ? "Alert sound on" : "Turn on alert sound"; b.classList.toggle("on", soundOn); if (soundOn) spoken.clear(); }
 function speak(text, cardEl){
   if (cardEl) cardEl.dataset.speaking = "";
   const stop = () => cardEl && delete cardEl.dataset.speaking;
@@ -273,6 +275,7 @@ const NAMES = {rename_cancel:"Cancel renamed", move_address:"Address moved", bre
 const CHIP = {queued:"Queued", running:"Live", kept:"Kept", stale:"Stale", broken:"Broken", blocked:"Blocked", error:"Error"};
 const clean = t => String(t || "").replace(/^\s*\d+[.)]\s*/, "");  // the agent sometimes numbers its own steps
 const noStop = t => String(t || "").trim().replace(/[.。]+$/, "");
+const cant = t => { const x = String(t || "").replace(/^How to /i, ""); return x.charAt(0).toLowerCase() + x.slice(1).replace(/\byour\b/g, "their"); };
 const shortTitle = t => String(t || "").replace(/^How to /i, "").replace(/^./, c => c.toUpperCase());
 
 function verdictBand(slug, c, state, v, art, REAL){
@@ -284,17 +287,18 @@ function verdictBand(slug, c, state, v, art, REAL){
   if (state === "stale") {
     let act;
     if (REAL) act = `<span class="done">Draft only: we never edit another company's help centre.</span>`;
-    else if (c.decision === "approved") act = `<span class="done">${c.new_audio ? "New narration recorded." : "Published to the help centre."}</span><button class="on-colour" onclick="post('/api/recheck','slug=${slug}',this)">Re-check ${guide ? "guide" : "article"}</button>`;
+    else if (c.decision === "approved") act = `<span class="done">${c.new_audio ? "Approved by a person." : "Published to the help centre."}</span><button class="on-colour" onclick="post('/api/recheck','slug=${slug}',this)">Re-check ${guide ? "guide" : "article"}</button>`;
     else if (c.decision) act = `<span class="done">Kept the old version.</span>`;
     else act = `<button class="on-colour" onclick="post('/api/approve','slug=${slug}',this)">${guide ? "Approve and re-record" : "Approve fix"}</button><button class="quiet" onclick="post('/api/reject','slug=${slug}',this)">Keep old</button>`;
-    return `<div class="verdict"><div class="v">${guide ? "This guide is out of date." : "This article is out of date."}</div><div class="why">${why}</div><div class="actions">${act}</div></div>`;
+    const head = c.decision === "approved" ? (guide ? "New narration recorded. Re-check to prove it." : "Fix published. Re-check to prove it.") : c.decision ? "Old version kept." : (guide ? "This guide is out of date." : "This article is out of date.");
+    return `<div class="verdict"><div class="v">${head}</div><div class="why">${why}</div><div class="actions">${act}</div></div>`;
   }
   let act;
   if (REAL) act = `<span class="done">Flagged for review, not declared. It could also be bot handling.</span>`;
-  else if (c.decision === "confirmed") act = `<span class="done">Incident declared. Voice alert sent.</span>`;
+  else if (c.decision === "confirmed") act = `<span class="done">Incident declared by a person. Voice alert played.</span>`;
   else if (c.decision) act = `<span class="done">Marked as not an incident.</span>`;
   else act = `<button class="on-colour" onclick="post('/api/confirm','slug=${slug}',this)">Declare incident</button><button class="quiet" onclick="post('/api/dismiss','slug=${slug}',this)">Not an incident</button>`;
-  return `<div class="verdict"><div class="v">Customers can't ${esc(art?.goal || "finish this")}.</div><div class="why">${why}</div><div class="actions">${act}</div></div>`;
+  return `<div class="verdict"><div class="v">Customers can't ${esc(cant(c.title))}.</div><div class="why">${why}</div><div class="actions">${act}</div></div>`;
 }
 
 function card(slug, c, art, REAL){
@@ -304,7 +308,7 @@ function card(slug, c, art, REAL){
   const meta = [c.company ? esc(c.company) : "", c.steps_taken ? c.steps_taken + " actions" : "", c.secs ? c.secs + " s" : "", c.attempt > 1 ? "retried once" : ""].filter(Boolean).join(" · ");
   const head = `<div class="top" data-k="head"><div><div class="title">${esc(shortTitle(c.title))}</div>${meta ? `<div class="meta num">${meta}</div>` : ""}</div><span class="chip ${state}">${CHIP[state] || state}</span></div>`;
 
-  let body;
+  let body, rest = "";
   if (!done) {
     const last = (c.thoughts || []).slice(-1)[0] || "";
     const m = /Step\s+(\d+)/i.exec(last), n = (c.steps || []).length, cur = m ? Math.min(+m[1], n) : 0;
@@ -317,11 +321,12 @@ function card(slug, c, art, REAL){
       const fixed = (v.corrected_steps || []).map((s, i) => `<li class="new" style="--i:${i}">${esc(clean(s))}</li>`).join("");
       diff = `<div class="cols"><div class="box"><h4>Published</h4><ol>${steps}</ol></div><div class="box"><h4>Verified fix</h4><ol>${fixed}</ol></div></div>`;
     } else if (state === "broken") {
-      diff = `<div class="box"><h4>Published steps</h4><ol>${steps}</ol></div>` + (REAL ? "" : `<div class="box"><h4>Proposed incident · Sev 2<span class="voice" aria-hidden="true"><i></i><i></i><i></i></span></h4><div class="quote">Found after the latest release. Customer tickets so far: <b class="num">0</b>.${c.replay_url ? ` <a href="${esc(c.replay_url)}" target="_blank" rel="noopener">Watch the agent's replay</a>` : ""}</div></div>`);
+      diff = `<div class="box"><h4>Published steps</h4><ol>${steps}</ol></div>` + (REAL ? "" : `<div class="box"><h4>${c.decision === "confirmed" ? "Incident declared" : "Proposed incident"} · Sev 2<span class="voice" aria-hidden="true"><i></i><i></i><i></i></span></h4><div class="quote">Found by the agent right after the latest release, with the failing step and screenshot attached.${c.replay_url ? ` <a href="${esc(c.replay_url)}" target="_blank" rel="noopener">Watch the agent's replay</a>` : ""}</div></div>`);
     } else if (state === "kept") {
       diff = `<div class="box"><h4>Published steps</h4><ol>${steps}</ol></div>`;
     }
-    body = `<div class="k" data-k="body">${verdictBand(slug, c, state, v, art, REAL)}${diff}</div>`;
+    body = `<div class="k" data-k="body">${verdictBand(slug, c, state, v, art, REAL)}</div>`;
+    if (diff) rest = `<div class="k" data-k="diff">${diff}</div>`;
   }
   const guide = f => `/guides/${esc(String(f).split("/").pop())}`;
   const player = f => String(f).endsWith(".mp4") ? `<video controls preload="none" src="${guide(f)}"></video>` : `<audio controls preload="none" src="${guide(f)}"></audio>`;
@@ -333,7 +338,7 @@ function card(slug, c, art, REAL){
   const thoughts = (c.thoughts || []).map(t => `<li>${esc(t)}</li>`).join("");
   const log = thoughts ? `<details class="log" data-k="log"><summary>Agent's reasoning${c.steps_taken ? ` · ${c.steps_taken} actions` : ""}</summary><ul>${thoughts}</ul></details>` : `<div data-k="log"></div>`;
   const src = c.company ? `<div class="meta" data-k="src"><a href="${esc(c.article_url)}" target="_blank" rel="noopener">Published article</a> · checked read-only</div>` : `<div data-k="src"></div>`;
-  return `<div class="card ${state}" data-state="${state}" data-decision="${esc(c.decision || "")}">${head}${src}${body}${media}${shot}${log}</div>`;
+  return `<div class="card ${state}" data-state="${state}" data-decision="${esc(c.decision || "")}">${head}${src}${body}${shot}${rest}${media}${log}</div>`;
 }
 
 function crossfade(wrap, img){
@@ -379,7 +384,7 @@ async function loadFindings(){
   let f; try { f = await (await fetch("/api/findings")).json(); } catch { return; }
   const stale = f.filter(x => x.verdict === "stale"), kept = f.filter(x => x.verdict === "kept");
   document.getElementById("finds").innerHTML = stale.map(x => `<article class="find">
-    <a class="pic" href="/evidence/${esc(x.shot)}" target="_blank" rel="noopener"><img src="/evidence/${esc(x.shot)}" alt="${esc(x.company)} live page, as the agent saw it" loading="lazy"></a>
+    <a class="pic" href="/evidence/${esc(x.full || x.shot)}" target="_blank" rel="noopener" title="Open the agent's full screenshot"><img src="/evidence/${esc(x.shot)}" alt="${esc(x.company)}: the button as the agent saw it on the live site" loading="lazy"></a>
     <div class="body"><div class="co">${esc(x.company)}<small>${esc(x.platform)}</small></div>
     <div class="row">Article says <s>${esc(x.says)}</s></div><div class="row">Site shows <b>${esc(x.shows)}</b></div>
     <div class="foot"><a href="${esc(x.article_url)}" target="_blank" rel="noopener">${esc(x.article)}</a> · checked ${esc(x.checked)} · draft fix only</div></div></article>`).join("");
@@ -388,7 +393,9 @@ async function loadFindings(){
 }
 
 async function tick(){
-  let s; try { s = await (await fetch("/api/state")).json(); } catch { return; }
+  let s;
+  try { s = await (await fetch("/api/state")).json(); if (notice === "Connection lost. Retrying…") notice = ""; }
+  catch { notice = "Connection lost. Retrying…"; const st = document.getElementById("story"); if (!st.querySelector(".notice")) st.insertAdjacentHTML("beforeend", `<span class="notice">${notice}</span>`); return; }
   const REAL = s.sweep.set === "real", VOICE = s.sweep.set === "voice", arts = s.sweep.articles || {}, cards = document.getElementById("cards");
   const list = Object.values(arts), running = list.some(c => c.status === "queued" || c.status === "running");
   document.getElementById("real").hidden = !s.has_real;
@@ -408,7 +415,7 @@ async function tick(){
   } else {
     const secs = Math.max(0, ...list.map(c => c.secs || 0));
     const acted = by("stale") + by("broken");
-    line = `Checked in <span class="num">${secs}</span> s · <b class="k">${by("kept")} kept</b> · <b class="s">${by("stale")} stale</b> · <b class="b">${by("broken")} broken</b>` +
+    line = `${list.length} agent${list.length > 1 ? "s" : ""}, <span class="num">${secs}</span> s · <b class="k">${by("kept")} kept</b> · <b class="s">${by("stale")} stale</b> · <b class="b">${by("broken")} broken</b>` +
       (by("blocked") ? ` · ${by("blocked")} blocked` : "") +
       (need ? ` <span class="mute">· ${need} need${need > 1 ? "" : "s"} a decision</span>` : (acted && !REAL ? ` <span class="mute">· every change decided by a person</span>` : ""));
     if (!REAL && !VOICE) pills = `<span class="pill key">Answer key: ${on.length ? on.join(" · ") : "no changes"}</span>`;
@@ -436,7 +443,7 @@ async function tick(){
   }
   for (const [slug, c] of Object.entries(arts)) {
     const k = s.sweep.id + slug;
-    if (!REAL && c.outcome === "broken" && !spoken.has(k)) { spoken.add(k); speak(`Promise Check alert. Customers cannot ${s.articles[slug]?.goal || slug}. No customer has reported it yet.`, document.querySelector(`#c-${slug} .card`)); }
+    if (!REAL && c.outcome === "broken" && c.decision === "confirmed" && !spoken.has(k)) { spoken.add(k); speak(`Promise Check alert. Customers can't ${cant(c.title)}. Found right after the latest release.`, document.querySelector(`#c-${slug} .card`)); }
   }
 
   // Reliability: repaint only when something changed.
@@ -458,7 +465,7 @@ async function tick(){
   const score = total ? `${right} / ${total}` : "";
   if (score !== lastScore) {
     const sc = document.getElementById("score"); sc.textContent = score;
-    document.getElementById("score-sub").textContent = total ? `verdicts correct across ${runs.length} secret releases, scored automatically against each answer key` : "";
+    document.getElementById("score-sub").textContent = total ? `verdicts correct across ${runs.length} releases, scored automatically against each release's answer key` : "";
     if (lastScore) { sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump"); }
     lastScore = score;
   }

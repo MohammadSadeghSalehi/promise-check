@@ -407,7 +407,10 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 arts = {"real": lambda: json.loads(REAL_ARTICLES.read_text()),
                         "voice": lambda: json.loads(GUIDES.read_text())}.get(sweep.get("set"), load_articles)()
-                return self.send(json.dumps({"release": release, "sweep": sweep, "runs": load_runs()[-12:],
+                # The judge's release is the answer key: withhold it until the verdicts land.
+                hide = busy()
+                view = {**sweep, "release": {k: False for k in release}} if hide else sweep
+                return self.send(json.dumps({"release": {k: False for k in release} if hide else release, "sweep": view, "runs": load_runs()[-12:],
                                              "articles": arts, "has_real": REAL_ARTICLES.exists()}), "application/json")
         if u.path == "/shot":
             src = q.get("src", [""])[0]
@@ -429,7 +432,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send((ROOT / "evidence" / "findings.json").read_bytes(), "application/json")
         if u.path.startswith("/evidence/"):
             name = u.path.removeprefix("/evidence/")
-            shots = {f.get("shot") for f in json.loads((ROOT / "evidence" / "findings.json").read_text())}
+            shots = {x for f in json.loads((ROOT / "evidence" / "findings.json").read_text()) for x in (f.get("shot"), f.get("full")) if x}
             if name not in shots:  # only the screenshots the findings cite
                 return self.send("not found", code=404)
             return self.send((ROOT / "evidence" / name).read_bytes(), "image/jpeg")
