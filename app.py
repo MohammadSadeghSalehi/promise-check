@@ -395,6 +395,33 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def send_file_range(self, f, ctype):
+        """Serve a file with HTTP Range support, which browsers need to seek in video."""
+        size = f.stat().st_size
+        rng = self.headers.get("Range", "")
+        start, end = 0, size - 1
+        if rng.startswith("bytes="):
+            a, _, b = rng[6:].partition("-")
+            try:
+                start = int(a) if a else max(0, size - int(b))
+                end = min(int(b), size - 1) if a and b else end
+            except ValueError:
+                start, end = 0, size - 1
+            if start > end or start >= size:
+                self.send_response(416); self.send_header("Content-Range", f"bytes */{size}"); self.end_headers(); return
+        with open(f, "rb") as fh:
+            fh.seek(start)
+            data = fh.read(end - start + 1)
+        self.send_response(206 if rng else 200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "max-age=3600")
+        if rng:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        self.wfile.write(data)
+
     def is_presenter(self):
         # Hosted: the presenter sends ADMIN_TOKEN. Laptop + tunnel: tunnel traffic is marked by Cloudflare's header.
         token = os.getenv("ADMIN_TOKEN")
@@ -451,6 +478,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send((ROOT / "evidence" / name).read_bytes(), "image/jpeg")
         if u.path == "/logo.svg":
             return self.send((ROOT / "assets/logos/promise-check-mark.svg").read_bytes(), "image/svg+xml")
+        if u.path in ("/film.mp4", "/film-poster.jpg"):
+            f = ROOT / ("video/launch/promise-check-x-cut.mp4" if u.path == "/film.mp4" else "assets/x_post_1600.jpg")
+            if not f.is_file():
+                return self.send("not found", code=404)
+            return self.send_file_range(f, "video/mp4" if u.path == "/film.mp4" else "image/jpeg")
         if u.path.startswith("/guides/"):
             name = u.path.removeprefix("/guides/")
             f = ROOT / "assets" / "guides" / name
@@ -470,12 +502,14 @@ class Handler(BaseHTTPRequestHandler):
         # ADMIN_TOKEN. Laptop + tunnel: tunnel traffic also arrives from localhost, so Cloudflare's header marks it.
         # Guests (judges trying the live link) may run the sandbox and be the person in the loop: a sandbox sweep,
         # decisions and re-checks. Reset, real-site checks and voice/video stay presenter-only: disruptive or costly.
-        guest_ok = (u.path == "/api/sweep" and form.get("set", ["demo"])[0] == "demo") or \
-                   (u.path in ("/api/approve", "/api/reject", "/api/confirm", "/api/dismiss", "/api/recheck") and sweep.get("set", "demo") == "demo")
+        # Open for the hackathon: guests may run the sandbox and the spoken guides, decide, re-check and reset.
+        # Real-site checks stay presenter-only: they send agents to other companies' websites.
+        guest_ok = (u.path == "/api/sweep" and form.get("set", ["demo"])[0] in ("demo", "voice")) or u.path == "/api/reset" or \
+                   (u.path in ("/api/approve", "/api/reject", "/api/confirm", "/api/dismiss", "/api/recheck") and sweep.get("set", "demo") in ("demo", "voice"))
         if u.path.startswith("/api/") and not guest_ok and not self.is_presenter():
             return self.send('{"error":"presenter only"}', "application/json", 403)
         # Guest runs share the presenter's H agent quota, so the presenter can pause them while presenting.
-        if guests["paused"] and not self.is_presenter() and (u.path == "/release" or (u.path == "/api/sweep" and guest_ok)):
+        if guests["paused"] and not self.is_presenter() and (u.path == "/release" or (u.path in ("/api/sweep", "/api/reset") and guest_ok)):
             msg = "A live demo is running on stage. Try again in a few minutes."
             return self.send(RELEASE_DONE.replace("__MSG__", msg) if u.path == "/release" else json.dumps({"error": msg}),
                              "text/html; charset=utf-8" if u.path == "/release" else "application/json", 423)

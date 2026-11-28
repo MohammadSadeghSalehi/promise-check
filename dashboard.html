@@ -195,6 +195,10 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
 .ok{color:var(--mute)}.no{color:var(--broken);font-weight:700}
 .tw{overflow-x:auto}
 
+/* Film */
+.film{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:1.5rem;align-items:center}
+.film video{width:100%;border-radius:14px;background:#000;aspect-ratio:16/9;display:block;max-height:none}
+@media (max-width:900px){.film{grid-template-columns:1fr}}
 /* Real sites */
 .finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
 .find{background:var(--surface-2);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
@@ -233,20 +237,27 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
     <button class="primary" onclick="post('/api/sweep','',this)">Run sweep</button>
     <div class="seg">
       <button id="real" class="po" hidden onclick="post('/api/sweep','set=real',this)">Real sites</button>
-      <button class="po" onclick="post('/api/sweep','set=voice',this)">Voice &amp; video</button>
+      <button onclick="post('/api/sweep','set=voice',this)">Voice &amp; video</button>
     </div>
     <a class="shipbtn small po-hide" id="guestship" href="/release" target="_blank" rel="noopener">Ship a release</a>
-    <span class="guestnote" id="guestnote">Guest view: you can ship a release and approve fixes</span>
+    <span class="guestnote" id="guestnote">Try everything: ship a release, run the voice guides, approve fixes</span>
     <div class="ghost controls">
       <button id="sound" onclick="toggleSound()">Turn on alert sound</button>
       <button class="po" id="gp" onclick="post('/api/guests','',this)">Pause guest runs</button>
-      <button class="po" onclick="post('/api/reset','',this)">Reset</button>
+      <button onclick="post('/api/reset','',this)">Reset</button>
     </div>
   </div>
 </header>
 
 <div class="story" id="story"><span class="line">Loading…</span></div>
 <main id="cards"></main>
+
+<section id="filmsec">
+  <div class="panel film">
+    <div class="filmcopy"><h2>The 35-second version</h2><p class="sub">What Promise Check does, from a release that breaks a help article to the fix a person approves.</p></div>
+    <video controls preload="none" playsinline poster="/film-poster.jpg" src="/film.mp4" aria-label="Promise Check launch film, 35 seconds, with captions"></video>
+  </div>
+</section>
 
 <section id="realsec" hidden>
   <div class="panel">
