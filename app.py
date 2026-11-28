@@ -80,7 +80,9 @@ Steps exactly as published:
 
 PHASE 1, LITERAL. Go to {PUBLIC_URL}/app and follow the published steps exactly as written, one at a time. Do not improvise, search, or look for alternatives. At every step, check that the screen matches the article's words: the same menu names, button labels and the success message. Stop Phase 1 at the first step where the screen does not match the words exactly, or where an error appears. A label that is different, moved, or missing counts as a mismatch even if something similar exists.
 
-PHASE 2, ONLY IF PHASE 1 STOPPED. Go back to {PUBLIC_URL}/app and try to achieve the goal by any route inside the app (never the /help pages). Use at most about 8 actions. If you reach the goal, write the corrected customer-facing steps using the exact labels you clicked, in the same style as the article. If an error stops you on every route, the goal is not achieved.
+IF PHASE 1 STOPPED ON AN ERROR MESSAGE after clicking the button the article names: retry that one click once. If the error appears again, stop: the goal is not achieved. Do not explore further.
+
+PHASE 2, ONLY IF PHASE 1 STOPPED ON A LABEL OR LOCATION MISMATCH. Continue from the current page and reach the goal by any route inside the app (never the /help pages), in at most 5 actions. If you reach the goal, write the corrected customer-facing steps using the exact labels you clicked, in the same style as the article. If you cannot reach it, the goal is not achieved.
 
 Answer:
 - promise_kept: true only if every published step matched exactly and the success message appeared.
@@ -92,13 +94,26 @@ Answer:
 
 
 def run_article(sweep_id, slug, art):
+    for attempt in (1, 2):  # one retry: a dead session or an incoherent verdict must not become a wrong answer
+        run_once(sweep_id, slug, art, attempt)
+        with lock:
+            card = sweep["articles"].get(slug, {})
+            if sweep["id"] != sweep_id or card.get("status") != "error":
+                break
+    finish_if_done(sweep_id)
+
+
+def run_once(sweep_id, slug, art, attempt):
     card = sweep["articles"][slug]
+    with lock:
+        card.update(status="running", attempt=attempt, error=None, shot=None, thoughts=[], steps_taken=0)
     try:
         handle = client.start_session(
             agent="h/web-surfer-flash",
             messages=prompt_for(slug, art),
             answer_schema=Verdict,
-            max_time_s=float(os.getenv("MAX_TIME_S", "150")),
+            max_time_s=float(os.getenv("MAX_TIME_S", "240")),
+            max_steps=int(os.getenv("MAX_STEPS", "16")),
         )
         try:
             replay = handle.get().agent_view_url
@@ -119,21 +134,21 @@ def run_article(sweep_id, slug, art):
                 elif kind == "policy_event":
                     thought = (d.get("reasoning_content") or d.get("content") or "").strip()
                     if thought:
-                        card["thought"] = thought[:300]
+                        card["thoughts"] = (card.get("thoughts") or [])[-3:] + [thought[:240]]
                     card["steps_taken"] = card.get("steps_taken", 0) + 1
         result = handle.wait_for_completion()
         v = result.answer if isinstance(result.answer, Verdict) else None
         with lock:
             if v is None:
                 card.update(status="error", error=result.error or f"no verdict ({result.status})")
+            elif not v.promise_kept and v.goal_achieved and not v.corrected_steps:
+                card.update(status="error", error="agent reached the goal but returned no corrected steps")
             else:
-                outcome = "kept" if v.promise_kept else ("stale" if v.goal_achieved and v.corrected_steps else "broken")
-                card.update(status="done", outcome=outcome, verdict=v.model_dump())
+                outcome = "kept" if v.promise_kept else ("stale" if v.goal_achieved else "broken")
+                card.update(status="done", outcome=outcome, verdict=v.model_dump(), secs=round(time.time() - sweep["started"]))
     except Exception as e:  # a dead session must not take the sweep down
         with lock:
             card.update(status="error", error=f"{type(e).__name__}: {e}"[:300])
-    finally:
-        finish_if_done(sweep_id)
 
 
 def finish_if_done(sweep_id):
@@ -144,13 +159,29 @@ def finish_if_done(sweep_id):
             return
         sweep["recorded"] = True
         rows = {}
+        original = json.loads(ARTICLES_ORIGINAL.read_text())
         for slug, c in sweep["articles"].items():
             flag, bad = EXPECTED[slug]
-            want = bad if sweep["release"][flag] else "kept"
-            rows[slug] = {"want": want, "got": c.get("outcome", "error"), "secs": round(time.time() - sweep["started"])}
+            # An approved correction makes the article true again for a renamed button, so expect "kept".
+            corrected = c["steps"] != original[slug]["steps"] and bad == "stale"
+            want = bad if sweep["release"][flag] and not corrected else "kept"
+            rows[slug] = {"want": want, "got": c.get("outcome", "error"), "secs": c.get("secs", round(time.time() - sweep["started"]))}
         runs = load_runs()
         runs.append({"id": sweep_id, "at": time.strftime("%H:%M:%S"), "release": sweep["release"], "articles": rows})
         RUNS.write_text(json.dumps(runs, indent=1))
+
+
+def busy():
+    """A sweep is in flight (the age cap covers a hung stream)."""
+    return any(c["status"] in ("queued", "running") for c in sweep["articles"].values()) and time.time() - (sweep["started"] or 0) < 300
+
+
+def start_recheck(slug):
+    """Re-run one article inside the current sweep, e.g. right after a correction was approved."""
+    art = load_articles()[slug]
+    with lock:
+        sweep["articles"][slug] = {"status": "queued", "title": art["title"], "steps": art["steps"], "recheck": True}
+    threading.Thread(target=run_article, args=(sweep["id"], slug, art), daemon=True).start()
 
 
 def start_sweep():
@@ -165,17 +196,23 @@ def start_sweep():
 
 # ---------------------------------------------------------------- ElevenLabs alert
 _tts_cache = {}
+_shot_cache = {}  # shortcut: unbounded, fine for a day of demo runs; add an LRU before running this for weeks
 
 
 def tts(text):
     key = os.getenv("ELEVENLABS_KEY") or os.getenv("ELEVENLABS_API_KEY")
-    if not key:
+    # Only our own alert sentence: the tunnel is public and this spends ElevenLabs credits.
+    if not key or not text.startswith("Promise Check alert."):
         return None
     if text not in _tts_cache:
         voice = os.getenv("ELEVENLABS_VOICE", "JBFqnCBsd6RMkjVDRZzb")
-        r = httpx.post(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}",
-                       headers={"xi-api-key": key}, json={"text": text, "model_id": "eleven_turbo_v2_5"}, timeout=30)
-        r.raise_for_status()
+        try:
+            r = httpx.post(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}",
+                           headers={"xi-api-key": key}, json={"text": text, "model_id": "eleven_turbo_v2_5"}, timeout=30)
+            r.raise_for_status()
+        except httpx.HTTPError as e:
+            print("ElevenLabs failed:", e)
+            return None
         _tts_cache[text] = r.content
     return _tts_cache[text]
 
@@ -217,7 +254,7 @@ def app_route(path, q):
     if path == "/app/pause/done":
         if r["break_pause"]:
             return page("Error", "<h1>Pause subscription</h1><div class=err>Something went wrong (error 500). Your subscription has not been paused. Please try again later.</div>")
-        return page("Paused", f"<div class=ok>Your subscription is paused for {html.escape(q.get('weeks', ['2 weeks'])[0])}.</div>")
+        return page("Paused", "<div class=ok>Your subscription is paused.</div>")
     if path == "/app/cancel":
         label = "Yes, end membership" if q.get("v") else "Yes, cancel"
         return page("Cancel", f"<h1>Are you sure?</h1><div class=card><p>You will lose your founding-member price.</p><a class=btn href=/app/cancel/done>{label}</a></div>")
@@ -243,10 +280,16 @@ def help_route(path):
     return None
 
 
-RELEASE_PAGE = """<!doctype html><title>Ship a release</title><meta name=viewport content="width=device-width,initial-scale=1">
-<style>body{font:18px system-ui;margin:0;padding:20px;background:#111;color:#eee}label{display:block;background:#222;border-radius:10px;padding:16px;margin:12px 0}
-input{transform:scale(1.5);margin-right:12px}button{width:100%;padding:18px;font-size:20px;border:0;border-radius:10px;background:#5b8cff;color:#fff}</style>
-<h2>Ship a release to Brewbox</h2><p>Tick any changes. Nobody on stage can see what you pick.</p><form method=post action=/release>__BOXES__<button>Ship release</button></form>"""
+PHONE_STYLE = """<meta name=viewport content="width=device-width,initial-scale=1"><style>
+:root{--ink:#0B0A10;--text:#F3F0FA;--mute:#9C96AE;--lilac:#B8A6FF;--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;background:radial-gradient(120% 60% at 50% 0%,#221a3d 0%,var(--ink) 60%);color:var(--text);font:100%/1.5 system-ui,-apple-system,sans-serif}
+h2{font-size:1.75rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 .4rem}p{color:var(--mute);margin:0 0 1.2rem}
+label{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;transition:transform 100ms ease-out}
+label:active,button:active{transform:scale(.97)}input{width:22px;height:22px;accent-color:var(--lilac);flex:none;margin-top:2px}
+button{width:100%;margin-top:14px;padding:17px;font:600 1.1rem system-ui;border:0;border-radius:16px;background:var(--lilac);color:#140f24;transition:transform 100ms ease-out}
+.done{font-size:1.5rem;letter-spacing:-.02em;margin-top:30vh;text-align:center}</style>"""
+RELEASE_PAGE = PHONE_STYLE + """<title>Ship a release</title><h2>Ship a release to Brewbox</h2><p>Tick any changes. Nobody on stage can see what you pick.</p><form method=post action=/release>__BOXES__<button>Ship release</button></form>"""
+RELEASE_DONE = PHONE_STYLE + """<title>Release</title><div class=done>__MSG__</div>"""
 
 
 # ---------------------------------------------------------------- HTTP
@@ -282,10 +325,20 @@ class Handler(BaseHTTPRequestHandler):
                                              "articles": load_articles()}), "application/json")
         if u.path == "/shot":
             src = q.get("src", [""])[0]
-            if not src.startswith("https://agp."):  # only proxy H screenshots, with our key
+            host = urllib.parse.urlparse(src).hostname or ""
+            if not src.startswith("https://") or host not in ("agp.hcompany.ai", "agp.eu.hcompany.ai"):  # never send our key elsewhere
                 return self.send("bad src", code=400)
-            r = httpx.get(src, headers={"Authorization": "Bearer " + os.environ["HAI_API_KEY"]}, follow_redirects=True, timeout=20)
-            return self.send(r.content, r.headers.get("content-type", "image/png"), r.status_code)
+            if src not in _shot_cache:
+                r = httpx.get(src, headers={"Authorization": "Bearer " + os.environ["HAI_API_KEY"]}, follow_redirects=True, timeout=20)
+                if r.status_code != 200:
+                    return self.send("screenshot unavailable", code=502)
+                _shot_cache[src] = (r.content, r.headers.get("content-type", "image/png"))
+            body, ctype = _shot_cache[src]
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            return self.wfile.write(body)
         if u.path == "/tts":
             audio = tts(q.get("text", [""])[0][:300])
             return self.send(audio, "audio/mpeg") if audio else self.send("no ElevenLabs key", code=503)
@@ -295,14 +348,25 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         n = int(self.headers.get("Content-Length") or 0)
         form = urllib.parse.parse_qs(self.rfile.read(n).decode()) if n else {}
+        if u.path in ("/release", "/api/sweep", "/api/reset") and busy():
+            # Changing the app under running agents would corrupt their verdicts.
+            msg = "A sweep is running. Try again when it finishes."
+            return self.send(RELEASE_DONE.replace("__MSG__", msg) if u.path == "/release" else json.dumps({"error": msg}),
+                             "text/html; charset=utf-8" if u.path == "/release" else "application/json", 409)
         if u.path == "/release":
             with lock:
                 for k in release:
                     release[k] = k in form
             start_sweep()
-            return self.send("<meta name=viewport content='width=device-width'><h2 style='font:22px system-ui;padding:20px'>Shipped. Watch the screen.</h2>")
+            return self.send(RELEASE_DONE.replace("__MSG__", "Shipped. Watch the screen."))
         if u.path == "/api/sweep":
             start_sweep()
+            return self.send("{}", "application/json")
+        if u.path == "/api/recheck":
+            slug = form.get("slug", [""])[0]
+            if slug not in sweep["articles"] or sweep["articles"][slug]["status"] in ("queued", "running"):
+                return self.send('{"error":"cannot recheck"}', "application/json", 400)
+            start_recheck(slug)
             return self.send("{}", "application/json")
         if u.path == "/api/reset":
             shutil.copy(ARTICLES_ORIGINAL, ARTICLES)

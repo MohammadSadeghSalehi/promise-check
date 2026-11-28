@@ -6,96 +6,160 @@
 <title>Promise Check</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#0e1116;--panel:#161b22;--line:#2a313c;--text:#e6edf3;--mute:#8b949e;--green:#3fb950;--amber:#d29922;--red:#f85149;--blue:#58a6ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif}
-header{display:flex;align-items:center;gap:18px;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-h1{font-size:22px;margin:0}h1 small{color:var(--mute);font-weight:400;font-size:14px;margin-left:8px}
-.spacer{flex:1}button{background:#21262d;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
-button.primary{background:var(--blue);border-color:var(--blue);color:#06101f;font-weight:600}button.good{background:var(--green);border-color:var(--green);color:#04130a;font-weight:600}
-button.bad{background:var(--red);border-color:var(--red);color:#1a0505;font-weight:600}
-#qr{background:#fff;padding:6px;border-radius:6px}#qr img{width:84px;height:84px}
-.release{color:var(--mute);font-size:13px;max-width:360px}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;padding:18px 22px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.card.kept{border-color:var(--green)}.card.stale{border-color:var(--amber)}.card.broken{border-color:var(--red)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.title{font-weight:600}
-.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:#21262d;color:var(--mute);white-space:nowrap}
-.chip.running{color:var(--blue)}.chip.kept{background:#12361f;color:var(--green)}.chip.stale{background:#3a2c0b;color:var(--amber)}.chip.broken,.chip.error{background:#3d1214;color:var(--red)}
-.shot{width:100%;aspect-ratio:1185/900;object-fit:cover;object-position:top;border-radius:8px;background:#0b0d11;border:1px solid var(--line)}
-.thought{font-size:13px;color:var(--mute);min-height:38px}
-ol{margin:0;padding-left:20px}li.bad{color:var(--red);text-decoration:line-through}li.new{color:var(--green)}
-.box{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px}.box h4{margin:0 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.incident{border-color:var(--red);background:#1c0f10}
-.row{display:flex;gap:8px;flex-wrap:wrap}a{color:var(--blue)}
-section{padding:0 22px 26px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
-.score{font-size:18px;font-weight:600}.ok{color:var(--green)}.no{color:var(--red)}
-@media (max-width:600px){header,main,section{padding-left:16px;padding-right:16px}.cols{grid-template-columns:1fr}}
+:root{
+  --ink:#0B0A10; --text:#F3F0FA; --mute:#9C96AE; --line:rgba(255,255,255,.08);
+  --glass:rgba(255,255,255,.045); --glass-strong:rgba(22,18,34,.72);
+  --lilac:#B8A6FF; --kept:#D4FF3A; --stale:#FFB020; --broken:#FF5A3C;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:100%/1.5 system-ui,-apple-system,sans-serif;
+  background:radial-gradient(80% 50% at 15% -10%,rgba(184,166,255,.22),transparent 60%),
+             radial-gradient(60% 40% at 100% 0%,rgba(212,255,58,.08),transparent 60%),var(--ink);background-attachment:fixed}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;padding:1rem 1.5rem;
+  background:var(--glass-strong);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  mask-image:linear-gradient(#000 85%,transparent)}
+.brand h1{margin:0;font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.05;letter-spacing:-.025em;font-weight:700}
+.brand h1 span{color:var(--lilac)}
+.brand p{margin:.2rem 0 0;color:var(--mute);font-size:.9rem}
+.release{display:inline-flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+.pill{font-size:.75rem;padding:.2rem .6rem;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--mute)}
+.pill.on{color:var(--ink);background:var(--lilac);border-color:transparent;font-weight:600}
+.spacer{flex:1}
+.qr{display:flex;align-items:center;gap:.75rem;color:var(--mute);font-size:.8rem;line-height:1.3}
+.qr #qr{background:#fff;padding:5px;border-radius:12px}.qr #qr img,.qr #qr canvas{width:78px!important;height:78px!important;display:block}
+button{font:600 .875rem system-ui;color:var(--text);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:.6rem 1rem;cursor:pointer;
+  transition:transform 100ms ease-out,background 150ms}
+button:hover{background:rgba(255,255,255,.08)}button:active{transform:scale(.97)}
+button.primary{background:var(--lilac);color:#140f24;border-color:transparent}
+button.go{background:var(--kept);color:#141a00;border-color:transparent}
+button.stop{background:var(--broken);color:#1f0600;border-color:transparent}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1.25rem;padding:1.5rem}
+.card{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:1.1rem;display:flex;flex-direction:column;gap:.85rem;min-width:0;
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  transition:box-shadow 400ms,border-color 400ms;animation:enter 450ms cubic-bezier(.2,.9,.25,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.card.kept{border-color:rgba(212,255,58,.45);box-shadow:0 0 0 1px rgba(212,255,58,.15),0 20px 60px -30px rgba(212,255,58,.5)}
+.card.stale{border-color:rgba(255,176,32,.5);box-shadow:0 0 0 1px rgba(255,176,32,.15),0 20px 60px -30px rgba(255,176,32,.55)}
+.card.broken{border-color:rgba(255,90,60,.55);box-shadow:0 0 0 1px rgba(255,90,60,.18),0 20px 60px -30px rgba(255,90,60,.6)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.title{font-weight:650;letter-spacing:-.01em;font-size:1.02rem}
+.chip{font-size:.75rem;font-weight:600;padding:.25rem .65rem;border-radius:999px;background:rgba(255,255,255,.06);color:var(--mute);white-space:nowrap;display:inline-flex;align-items:center;gap:.4rem}
+.chip::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:currentColor}
+.chip.running{color:var(--lilac)}.chip.running::before{animation:pulse 1.2s ease-in-out infinite}
+.chip.kept{color:var(--kept);background:rgba(212,255,58,.1)}.chip.stale{color:var(--stale);background:rgba(255,176,32,.12)}
+.chip.broken,.chip.error{color:var(--broken);background:rgba(255,90,60,.12)}
+@keyframes pulse{50%{opacity:.25}}
+.shot{width:100%;aspect-ratio:1185/860;object-fit:cover;object-position:top;border-radius:14px;background:#07060b;border:1px solid var(--line);display:block}
+.thoughts{margin:0;padding:0;list-style:none;font-size:.82rem;color:var(--mute);display:flex;flex-direction:column;gap:.3rem;min-height:3.5rem}
+.thoughts li{padding-left:.9rem;position:relative}.thoughts li::before{content:"";position:absolute;left:0;top:.55em;width:.35rem;height:.35rem;border-radius:50%;background:var(--lilac);opacity:.5}
+.thoughts li:last-child{color:var(--text)}.thoughts li:last-child::before{opacity:1}
+.box{border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;font-size:.88rem;background:rgba(0,0,0,.18)}
+.box h4{margin:0 0 .45rem;font-size:.7rem;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+ol{margin:0;padding-left:1.2rem}li{margin:.15rem 0}
+li.bad{color:var(--broken);text-decoration:line-through;text-decoration-thickness:2px}li.new{color:var(--kept)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.incident{border-color:rgba(255,90,60,.4);background:linear-gradient(180deg,rgba(255,90,60,.12),rgba(255,90,60,.03))}
+.incident b.big{display:block;font-size:1.05rem;letter-spacing:-.01em;margin-bottom:.25rem}
+.zero{font-variant-numeric:tabular-nums;color:var(--kept);font-weight:700}
+.decision{font-weight:600;font-size:.9rem}.ok{color:var(--kept)}.no{color:var(--broken)}
+a{color:var(--lilac)}
+.empty{grid-column:1/-1;text-align:center;padding:3.5rem 1rem}
+.empty h2{font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.025em;line-height:1.1;margin:0 0 .5rem}.empty p{color:var(--mute);margin:0}
+section{margin:0 1.5rem 2rem;padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:22px;background:var(--glass)}
+section .top h3{margin:0;font-size:1rem;letter-spacing:-.01em}
+.score{font-size:1.4rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.6rem}td,th{padding:.45rem .5rem;text-align:left;border-top:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+.tw{overflow-x:auto}
+@media (max-width:640px){header,main{padding-left:16px;padding-right:16px}section{margin:0 16px 2rem}.cols{grid-template-columns:1fr}.qr span{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:opacity 200ms ease!important}}
+@media (prefers-reduced-transparency:reduce){header,.card{backdrop-filter:none;background:#16131f}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>Promise Check<small>your help centre, run as a test suite</small></h1>
-  <div class="release" id="release"></div></div>
+  <div class="brand">
+    <h1>Promise <span>Check</span></h1>
+    <p>Your help centre is a test suite nobody runs. We run it after every release.</p>
+    <div class="release" id="release"></div>
+  </div>
   <div class="spacer"></div>
-  <div id="qr" title="Scan to ship a release"></div>
-  <div class="row">
+  <div class="qr"><div id="qr"></div><span>Scan to ship<br>a secret release</span></div>
+  <div class="actions">
     <button class="primary" onclick="post('/api/sweep')">Run sweep</button>
-    <button onclick="post('/api/reset')">Reset demo</button>
-    <button id="sound" onclick="enableSound()">Enable sound</button>
+    <button onclick="post('/api/reset')">Reset</button>
+    <button id="sound" onclick="enableSound()">Sound off</button>
   </div>
 </header>
 <main id="cards"></main>
 <section>
   <div class="top"><h3>Run history</h3><div class="score" id="score"></div></div>
-  <table><thead><tr><th>Time</th><th>Release</th><th>Pause</th><th>Cancel</th><th>Address</th><th>Duration</th></tr></thead><tbody id="runs"></tbody></table>
+  <div class="tw"><table><thead><tr><th>Time</th><th>Release</th><th>Pause</th><th>Cancel</th><th>Address</th><th>Slowest</th></tr></thead><tbody id="runs"></tbody></table></div>
 </section>
 <script>
 const PUBLIC_URL = "__PUBLIC_URL__";
-new QRCode(document.getElementById("qr"), {text: PUBLIC_URL + "/release", width: 84, height: 84});
-let soundOn = false, spoken = new Set();
-function enableSound(){ soundOn = true; document.getElementById("sound").textContent = "Sound on"; }
+new QRCode(document.getElementById("qr"), {text: PUBLIC_URL + "/release", width: 156, height: 156});
+let soundOn = false, spoken = new Set(), lastHTML = {};
+function enableSound(){ soundOn = !soundOn; document.getElementById("sound").textContent = soundOn ? "Sound on" : "Sound off"; }
 function speak(text){ if (soundOn) new Audio("/tts?text=" + encodeURIComponent(text)).play().catch(()=>{}); }
-async function post(url, body){ await fetch(url, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: body || ""}); tick(); }
+async function post(url, body){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: body || ""});
+  if (r.status === 409) alert("A sweep is running. Wait for it to finish.");
+  tick();
+}
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const LABEL = {queued:"Queued", running:"Following the article…", kept:"Promise kept", stale:"Article is stale", broken:"Journey is broken", error:"Session error"};
-const NAMES = {rename_cancel:"Cancel renamed and moved", move_address:"Address moved to Settings", break_pause:"Pause bug shipped"};
+const LABEL = {queued:"Queued", running:"Following the article", kept:"Promise kept", stale:"Article is stale", broken:"Journey is broken", error:"Session error"};
+const NAMES = {rename_cancel:"Cancel renamed", move_address:"Address moved", break_pause:"Pause bug"};
 
 function card(slug, c, art){
   const state = c.status === "done" ? c.outcome : c.status, v = c.verdict || {};
-  const shot = c.shot ? `<img class="shot" src="/shot?src=${encodeURIComponent(c.shot)}">` : `<div class="shot"></div>`;
-  const failIdx = (v.failed_step || 0) - 1;
-  const steps = (c.steps || []).map((s, i) => `<li class="${state !== "kept" && c.status === "done" && i === failIdx ? "bad" : ""}">${esc(s)}</li>`).join("");
+  const shot = c.shot ? `<img class="shot" src="/shot?src=${encodeURIComponent(c.shot)}" alt="What the agent sees">` : `<div class="shot"></div>`;
+  const failIdx = (v.failed_step || 0) - 1, done = c.status === "done";
+  const steps = (c.steps || []).map((s, i) => `<li class="${done && state !== "kept" && i === failIdx ? "bad" : ""}">${esc(s)}</li>`).join("");
+  const thoughts = (c.thoughts || []).map(t => `<li>${esc(t)}</li>`).join("") || (c.page ? `<li>On ${esc(c.page)}</li>` : "");
   let extra = "";
-  if (c.status === "done" && state !== "kept") {
-    extra += `<div class="box"><h4>Where the promise broke</h4>Step ${esc(v.failed_step)} says: <b>${esc(v.expected_text)}</b><br>On screen instead: ${esc(v.what_is_there_instead)}</div>`;
-  }
+  if (done && state !== "kept")
+    extra += `<div class="box"><h4>Where the promise broke</h4>Step ${esc(v.failed_step)} says <b>${esc(v.expected_text)}</b><br>The screen shows: ${esc(v.what_is_there_instead)}</div>`;
   if (state === "stale") {
     const fixed = (v.corrected_steps || []).map(s => `<li class="new">${esc(s)}</li>`).join("");
-    const done = c.decision ? `<b class="${c.decision === "approved" ? "ok" : "no"}">Correction ${c.decision}${c.decision === "approved" ? ": live help centre updated" : ""}</b>` :
-      `<div class="row"><button class="good" onclick="post('/api/approve','slug=${slug}')">Approve correction</button><button onclick="post('/api/reject','slug=${slug}')">Reject</button></div>`;
-    extra += `<div class="cols"><div class="box"><h4>Published</h4><ol>${steps}</ol></div><div class="box"><h4>Verified correction</h4><ol>${fixed}</ol></div></div>${done}`;
+    const act = c.decision === "approved"
+      ? `<div class="actions"><span class="decision ok">Approved and published to the help centre</span><button onclick="post('/api/recheck','slug=${slug}')">Re-check article</button></div>`
+      : c.decision ? `<span class="decision no">Correction rejected</span>`
+      : `<div class="actions"><button class="go" onclick="post('/api/approve','slug=${slug}')">Approve correction</button><button onclick="post('/api/reject','slug=${slug}')">Reject</button></div>`;
+    extra += `<div class="cols"><div class="box"><h4>Published</h4><ol>${steps}</ol></div><div class="box"><h4>Verified correction</h4><ol>${fixed}</ol></div></div>${act}`;
   } else {
-    extra += `<div class="box"><h4>Published steps</h4><ol>${steps}</ol></div>`;
+    extra += `<div class="box"><h4>${c.recheck ? "Re-checking published steps" : "Published steps"}</h4><ol>${steps}</ol></div>`;
   }
   if (state === "broken") {
-    const done = c.decision ? `<b class="${c.decision === "confirmed" ? "no" : ""}">Incident ${c.decision}</b>` :
-      `<div class="row"><button class="bad" onclick="post('/api/confirm','slug=${slug}')">Declare incident</button><button onclick="post('/api/dismiss','slug=${slug}')">Dismiss</button></div>`;
-    extra += `<div class="box incident"><h4>Proposed incident · severity 2</h4><b>Customers cannot ${esc(art?.goal || slug)}</b><br>
-      Found by Promise Check after the latest release. Customer tickets so far: <b>0</b>.<br>Evidence: failing step, screenshot, ${c.replay_url ? `<a href="${c.replay_url}" target="_blank">agent replay</a>` : "agent replay"}.</div>${done}`;
+    const act = c.decision ? `<span class="decision ${c.decision === "confirmed" ? "no" : ""}">Incident ${c.decision}</span>`
+      : `<div class="actions"><button class="stop" onclick="post('/api/confirm','slug=${slug}')">Declare incident</button><button onclick="post('/api/dismiss','slug=${slug}')">Dismiss</button></div>`;
+    extra += `<div class="box incident"><h4>Proposed incident · Sev 2</h4><b class="big">Customers cannot ${esc(art?.goal || slug)}</b>
+      Found after the latest release. Customer tickets so far: <span class="zero">0</span><br>
+      Evidence: failing step, screenshot${c.replay_url ? `, <a href="${c.replay_url}" target="_blank" rel="noopener">agent replay</a>` : ""}.</div>${act}`;
   }
   if (c.status === "error") extra += `<div class="box incident">${esc(c.error)}</div>`;
-  return `<div class="card ${state}"><div class="top"><div class="title">${esc(c.title)}</div><span class="chip ${state}">${LABEL[state] || state}${c.steps_taken ? " · " + c.steps_taken + " actions" : ""}</span></div>
-    ${shot}<div class="thought">${esc(c.thought || (c.page ? "On: " + c.page : ""))}</div>${extra}</div>`;
+  const meta = [c.steps_taken ? c.steps_taken + " actions" : "", c.secs ? c.secs + "s" : "", c.attempt > 1 ? "retry" : ""].filter(Boolean).join(" · ");
+  return `<div class="card ${state}"><div class="top"><div class="title">${esc(c.title)}</div><span class="chip ${state}">${LABEL[state] || state}${meta ? " · " + meta : ""}</span></div>
+    ${shot}<ul class="thoughts">${thoughts}</ul>${extra}</div>`;
 }
 
 async function tick(){
   let s; try { s = await (await fetch("/api/state")).json(); } catch { return; }
-  const on = Object.entries(s.release).filter(([,v]) => v).map(([k]) => NAMES[k]);
-  document.getElementById("release").textContent = "Live release: " + (on.length ? on.join(" · ") : "no changes");
-  const arts = s.sweep.articles || {};
-  document.getElementById("cards").innerHTML = Object.keys(arts).length
-    ? Object.entries(arts).map(([slug, c]) => card(slug, c, s.articles[slug])).join("")
-    : `<div class="card"><div class="title">Waiting for a release</div><div class="thought">Scan the code to ship a change to Brewbox, or press Run sweep.</div></div>`;
+  document.getElementById("release").innerHTML = Object.entries(s.release)
+    .map(([k, v]) => `<span class="pill ${v ? "on" : ""}">${NAMES[k]}</span>`).join("");
+  const arts = s.sweep.articles || {}, cards = document.getElementById("cards");
+  if (!Object.keys(arts).length) {
+    const html = `<div class="empty"><h2>Waiting for a release</h2><p>Scan the code to ship a secret change to Brewbox, or press Run sweep.</p></div>`;
+    if (cards.innerHTML !== html) { cards.innerHTML = html; lastHTML = {}; }
+  } else {
+    if (cards.querySelector(".empty")) cards.innerHTML = "";
+    for (const [slug, c] of Object.entries(arts)) {  // patch only cards that changed, so screenshots don't flicker
+      const html = card(slug, c, s.articles[slug]);
+      let el = document.getElementById("c-" + slug);
+      if (!el) { el = document.createElement("div"); el.id = "c-" + slug; el.style.display = "contents"; cards.appendChild(el); }
+      if (lastHTML[slug] !== html) { el.innerHTML = html; lastHTML[slug] = html; }
+    }
+  }
   for (const [slug, c] of Object.entries(arts)) {
     const k = s.sweep.id + slug;
     if (c.outcome === "broken" && !spoken.has(k)) { spoken.add(k); speak(`Promise Check alert. Customers cannot ${s.articles[slug]?.goal || slug}. No customer has reported it yet.`); }
@@ -103,12 +167,12 @@ async function tick(){
   let right = 0, total = 0;
   document.getElementById("runs").innerHTML = s.runs.slice().reverse().map(r => {
     const cell = slug => { const a = r.articles[slug]; if (!a) return "<td>–</td>"; total++; const ok = a.want === a.got; if (ok) right++;
-      return `<td class="${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${a.got}${ok ? "" : " (expected " + a.want + ")"}</td>`; };
+      return `<td class="${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${a.got}${ok ? "" : " (want " + a.want + ")"}</td>`; };
     const rel = Object.entries(r.release).filter(([,v]) => v).map(([k]) => NAMES[k]).join(", ") || "no changes";
     const secs = Math.max(...Object.values(r.articles).map(a => a.secs));
     return `<tr><td>${r.at}</td><td>${esc(rel)}</td>${cell("how-to-pause")}${cell("how-to-cancel")}${cell("change-address")}<td>${secs}s</td></tr>`;
   }).join("");
-  document.getElementById("score").textContent = total ? `${right}/${total} verdicts correct` : "";
+  document.getElementById("score").textContent = total ? `${right}/${total} correct` : "";
 }
 tick(); setInterval(tick, 1500);
 </script>
