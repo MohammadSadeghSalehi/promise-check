@@ -1,0 +1,44 @@
+{
+  "nr-journey-planner": {
+    "title": "National Rail: How to Use the Journey Planner",
+    "company": "National Rail",
+    "article_url": "https://www.nationalrail.co.uk/help-and-assistance/how-to-use-the-journey-planner/",
+    "start_url": "https://www.nationalrail.co.uk/journey-planner/",
+    "goal": "find train times and prices from London Victoria to Brighton for tomorrow, stopping at the results page without buying",
+    "steps": [
+      "Select the station that you\u2019re Departing from and the station you\u2019re Going to by typing the station name or 3 letter code. E.g. London Victoria (VIC)",
+      "Select whether you are making a Single or Return journey",
+      "Choose your travel dates and times",
+      "Select the number of passengers",
+      "You can further customise your journey by clicking Journey options",
+      "Click Get times and prices to see your results"
+    ]
+  },
+  "nr-live-departures": {
+    "title": "National Rail: How to Use Live Departures and Arrivals",
+    "company": "National Rail",
+    "article_url": "https://www.nationalrail.co.uk/help-and-assistance/how-to-use-live-departures-and-arrivals/",
+    "start_url": "https://www.nationalrail.co.uk/live-trains/",
+    "goal": "see live departures from London Victoria and open the calling points of one service",
+    "steps": [
+      "Select the station that you\u2019re Departing from and optionally the station you\u2019re Going to by typing the station name or 3 letter code. E.g. London Victoria (VIC)",
+      "Click Show live trains to see your results",
+      "You will see a summary of your journey request at the top of the page",
+      "Click Journey Details on your chosen service to see calling points, train and coach facilities and cycling information",
+      "Once you have selected a service you can continue to monitor its progress in real time"
+    ]
+  },
+  "next-stock-check": {
+    "title": "Next: What are my delivery options?",
+    "company": "Next",
+    "article_url": "https://zendesk.next.co.uk/hc/en-gb/articles/4407489456657-What-are-my-delivery-options",
+    "start_url": "https://www.next.co.uk/",
+    "goal": "see which Next stores near 'London' have a chosen item and size in stock, stopping at the list of stores without reserving or adding to bag",
+    "steps": [
+      "Choose your item and size online",
+      "Click \u2018Stock Check & Reserve\u2019,",
+      "Enter your postcode and click \u2018Find Stock\u2019.",
+      "A list of your nearest stores will be displayed. Click \u2018Add To Bag\u2019 on your desired store."
+    ]
+  }
+}
