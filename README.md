@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://promise-check.onrender.com"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-promise--check.onrender.com-B8A6FF?style=flat-square"></a>
+  <a href="video/demo/promise-check-demo.mp4"><img alt="Demo: a real run" src="https://img.shields.io/badge/demo-real%20run%2C%202%3A51-FFB020?style=flat-square"></a>
   <a href="video/launch/promise-check-launch.mp4"><img alt="Launch film" src="https://img.shields.io/badge/launch%20film-58%20s-D4FF3A?style=flat-square"></a>
   <a href="https://hcompany.ai/agents-api"><img alt="Built on H Company Agents API" src="https://img.shields.io/badge/built%20on-H%20Company%20Agents%20API-F3F0FA?style=flat-square"></a>
   <a href="https://elevenlabs.io"><img alt="Voice by ElevenLabs" src="https://img.shields.io/badge/voice-ElevenLabs-F3F0FA?style=flat-square"></a>
