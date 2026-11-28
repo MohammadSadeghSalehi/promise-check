@@ -6,7 +6,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py dashboard.html articles.json articles.original.json ./
 COPY real_articles.json guides.json guides.original.json ./
 COPY assets/logos/promise-check-mark.svg assets/logos/
-COPY assets/guides/how-to-cancel.mp3 assets/guides/how-to-cancel.original.mp3 assets/guides/
+COPY assets/guides/how-to-cancel.mp4 assets/guides/how-to-cancel.mp3 assets/guides/how-to-cancel.original.mp3 assets/guides/
 ENV PORT=7860 HAI_REGION=EU
 EXPOSE 7860
 CMD ["python", "-u", "app.py"]

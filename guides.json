@@ -1,7 +1,7 @@
 {
   "cancel-voice-guide": {
-    "title": "Narrated guide: How to cancel",
+    "title": "Video guide: How to cancel",
     "goal": "cancel the Brewbox subscription",
-    "audio": "assets/guides/how-to-cancel.mp3"
+    "audio": "assets/guides/how-to-cancel.mp4"
   }
 }

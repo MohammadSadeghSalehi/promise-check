@@ -80,7 +80,7 @@ THIS IS A REAL COMPANY'S PUBLIC WEBSITE. Never sign in, create an account, buy, 
 
 
 TRANSCRIPT_NOTE = """
-These steps are a speech-to-text transcript of a narrated video guide. Ignore capitalisation, punctuation and filler words such as greetings; match the words the narrator says against the screen.
+These steps are an ElevenLabs speech-to-text transcript of a narrated video or audio guide. Ignore capitalisation, punctuation and filler words such as greetings; match the words the narrator says against the screen.
 """
 
 
@@ -430,9 +430,9 @@ class Handler(BaseHTTPRequestHandler):
         if u.path.startswith("/guides/"):
             name = u.path.removeprefix("/guides/")
             f = ROOT / "assets" / "guides" / name
-            if "/" in name or not name.endswith(".mp3") or not f.is_file():  # only our own guide recordings
+            if "/" in name or not name.endswith((".mp3", ".mp4")) or not f.is_file():  # only our own guide recordings
                 return self.send("not found", code=404)
-            return self.send(f.read_bytes(), "audio/mpeg")
+            return self.send(f.read_bytes(), "video/mp4" if name.endswith(".mp4") else "audio/mpeg")
         if u.path == "/tts":
             audio = tts(q.get("text", [""])[0][:300])
             return self.send(audio, "audio/mpeg") if audio else self.send("no ElevenLabs key", code=503)
