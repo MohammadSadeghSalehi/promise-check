@@ -1,0 +1,32 @@
+[
+  {
+    "company": "Sainsbury's",
+    "title": "Store locations, facilities and services",
+    "article_url": "https://web.archive.org/web/20230324140658/https://help.sainsburys.co.uk/help/terms-and-conditions/store-locator-general",
+    "archived_date": "2023-03-24",
+    "start_url": "https://stores.sainsburys.co.uk/",
+    "goal": "Use the Sainsbury's Store Locator to find store details, filter results, and check stock",
+    "steps": [
+      "To view store details, click on the name of the store. Basic store details like address, opening times and contact details will appear. Click on \"More information\" to view further store information.",
+      "You can narrow down your search result even more by using the filters. Once you've performed a search, a filter button will appear with different filter options. These options are split into different categories. Simply open each category and select the filter you wish. All applied filters will be displayed at the top. You can click on the cross to remove these filters.",
+      "On the map, there is a tick box near the bottom which allows you to search the map as you move along. You can move around the map by clicking and dragging the mouse in any direction you wish. Each time you move, Store Locator will search that area again with your applied filters.",
+      "If you'd like to check stock in your local store, you can find our Stock Checker here."
+    ]
+  },
+  {
+    "company": "National Express",
+    "title": "How do I use the journey planner?",
+    "article_url": "https://faq.nationalexpress.com/s/article/How-do-I-use-the-journey-planner-1581438958098",
+    "archived_date": null,
+    "start_url": "https://www.nationalexpress.com/en",
+    "goal": "Use the National Express journey planner to search for coach journeys",
+    "steps": [
+      "The journey planner can be found on our homepage",
+      "Select where you would like to travel from and to",
+      "Choose the date of your outward journey by clicking on the calendar symbol",
+      "Select whether you need a one way or return ticket",
+      "Choose how many passengers are travelling. If you have a Coachcard, tick the box and enter the details",
+      "Click 'Find My Journey' to continue"
+    ]
+  }
+]

@@ -18,7 +18,29 @@ Promise Check followed real, currently published help articles on the companies'
 
 ## National Rail: "How to use the journey planner"
 
-- **Verdict reported: broken. Assessed: false positive. Do not present it.**
-- **What happened:** the agent pressed Enter in the destination box instead of choosing from the station suggestions, and the site navigated to a Booking.com hotel search.
-- **Cause:** the agent fumbled the autocomplete, not a site fault.
-- **Fix:** the prompt now tells the agent to pick from suggestion lists rather than pressing Enter.
+- **Agent verdict: broken. Human review: not broken. There is a real, smaller finding.**
+- **Run 1:** the agent pressed Enter in the destination box and landed on Booking.com. Fix: the prompt now says to pick from suggestion lists.
+- **Run 2 (after the fix):** the agent picked both stations from the suggestions and clicked "Get times and prices". The tab it was on went to a Booking.com hotel search, and a second tab opened. The agent didn't check the second tab and wrongly reported the journey as broken. Fix: the prompt now says to check every tab.
+- **What is real** (screenshot `nr_07.png`): the Plan a Journey form has a **"Find hotels: Booking.com" box that is ticked by default**. With it ticked, clicking "Get times and prices" turns the page you're on into a Booking.com hotel search, and the train results open elsewhere. The help article's six steps never mention this box.
+- **Fair wording:** "The published steps don't mention a pre-ticked Booking.com option that changes what you see when you search." Do **not** say the journey planner is broken.
+- **Agent replays:** run 1 https://platform.hcompany.ai/agents/sessions/72f17d6f-938d-46b5-ae40-c6ae45ed6778 · run 2 https://platform.hcompany.ai/agents/sessions/7375deb6-1cd9-4bdc-8075-60f0967e9776
+
+## Lesson for the pitch
+
+On real sites, the agent's raw verdict needs a human read before it's quoted. That's why Promise Check proposes, and a person approves or declares.
+
+## National Express: "How do I use the journey planner?" (current article)
+
+- **Verdict: stale wording, confirmed.**
+- **Article:** https://faq.nationalexpress.com/s/article/How-do-I-use-the-journey-planner-1581438958098. Its last step says: "Click 'Find My Journey' to continue". This page only renders with JavaScript; the wording was read by H's research agent (`h/deep-search-pro`) in a real browser. A plain fetch couldn't load it.
+- **Live site:** the homepage journey planner's button reads **"Search"**. See `natex_10.png`. The search itself worked and reached the results page.
+- **Agent's suggested correction (draft only):** "Click 'Search' to continue".
+- **Agent replay:** https://platform.hcompany.ai/agents/sessions/dc7c49f1-f327-4d82-8b89-28fc39444868
+
+## Sainsbury's: "Store locations, facilities and services" (the version archived on 24 March 2023)
+
+- **Verdict: the 2023 instructions no longer match today's site.** This is a history finding, not a claim about Sainsbury's current help centre.
+- **Archived article:** https://web.archive.org/web/20230324140658/https://help.sainsburys.co.uk/help/terms-and-conditions/store-locator-general. It says to click the store name, then "Click on 'More information' to view further store information."
+- **Live site today:** the store page shows the address, opening hours and phone number directly, with "Get directions and map". There is no "More information" button. See `sains_05.png`.
+- **Fair wording:** "Instructions customers read in 2023 would not work today; the page has since been redesigned." Today the page arguably needs fewer steps.
+- **Agent replay:** https://platform.hcompany.ai/agents/sessions/f3e388fa-bfb6-4790-882e-13d81a27fb32

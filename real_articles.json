@@ -1,44 +1,30 @@
 {
-  "nr-journey-planner": {
-    "title": "National Rail: How to Use the Journey Planner",
-    "company": "National Rail",
-    "article_url": "https://www.nationalrail.co.uk/help-and-assistance/how-to-use-the-journey-planner/",
-    "start_url": "https://www.nationalrail.co.uk/journey-planner/",
-    "goal": "find train times and prices from London Victoria to Brighton for tomorrow, stopping at the results page without buying",
+  "sainsburys-store-locator-2023": {
+    "title": "Sainsbury's: Store locations, facilities and services (archived 2023-03-24)",
+    "company": "Sainsbury's",
+    "article_url": "https://web.archive.org/web/20230324140658/https://help.sainsburys.co.uk/help/terms-and-conditions/store-locator-general",
+    "start_url": "https://stores.sainsburys.co.uk/",
+    "goal": "open a Sainsbury's store's details (address, opening times) from the store locator and apply one filter, without checking stock or buying",
     "steps": [
-      "Select the station that you\u2019re Departing from and the station you\u2019re Going to by typing the station name or 3 letter code. E.g. London Victoria (VIC)",
-      "Select whether you are making a Single or Return journey",
-      "Choose your travel dates and times",
-      "Select the number of passengers",
-      "You can further customise your journey by clicking Journey options",
-      "Click Get times and prices to see your results"
+      "To view store details, click on the name of the store. Basic store details like address, opening times and contact details will appear. Click on \"More information\" to view further store information.",
+      "You can narrow down your search result even more by using the filters. Once you've performed a search, a filter button will appear with different filter options. These options are split into different categories. Simply open each category and select the filter you wish. All applied filters will be displayed at the top. You can click on the cross to remove these filters.",
+      "On the map, there is a tick box near the bottom which allows you to search the map as you move along. You can move around the map by clicking and dragging the mouse in any direction you wish. Each time you move, Store Locator will search that area again with your applied filters.",
+      "If you'd like to check stock in your local store, you can find our Stock Checker here."
     ]
   },
-  "nr-live-departures": {
-    "title": "National Rail: How to Use Live Departures and Arrivals",
-    "company": "National Rail",
-    "article_url": "https://www.nationalrail.co.uk/help-and-assistance/how-to-use-live-departures-and-arrivals/",
-    "start_url": "https://www.nationalrail.co.uk/live-trains/",
-    "goal": "see live departures from London Victoria and open the calling points of one service",
+  "natex-journey-planner": {
+    "title": "National Express: How do I use the journey planner?",
+    "company": "National Express",
+    "article_url": "https://faq.nationalexpress.com/s/article/How-do-I-use-the-journey-planner-1581438958098",
+    "start_url": "https://www.nationalexpress.com/en",
+    "goal": "search coach journeys from London to Bristol for next week and reach the results page, without buying",
     "steps": [
-      "Select the station that you\u2019re Departing from and optionally the station you\u2019re Going to by typing the station name or 3 letter code. E.g. London Victoria (VIC)",
-      "Click Show live trains to see your results",
-      "You will see a summary of your journey request at the top of the page",
-      "Click Journey Details on your chosen service to see calling points, train and coach facilities and cycling information",
-      "Once you have selected a service you can continue to monitor its progress in real time"
-    ]
-  },
-  "next-stock-check": {
-    "title": "Next: What are my delivery options?",
-    "company": "Next",
-    "article_url": "https://zendesk.next.co.uk/hc/en-gb/articles/4407489456657-What-are-my-delivery-options",
-    "start_url": "https://www.next.co.uk/",
-    "goal": "see which Next stores near 'London' have a chosen item and size in stock, stopping at the list of stores without reserving or adding to bag",
-    "steps": [
-      "Choose your item and size online",
-      "Click \u2018Stock Check & Reserve\u2019,",
-      "Enter your postcode and click \u2018Find Stock\u2019.",
-      "A list of your nearest stores will be displayed. Click \u2018Add To Bag\u2019 on your desired store."
+      "The journey planner can be found on our homepage",
+      "Select where you would like to travel from and to",
+      "Choose the date of your outward journey by clicking on the calendar symbol",
+      "Select whether you need a one way or return ticket",
+      "Choose how many passengers are travelling. If you have a Coachcard, tick the box and enter the details",
+      "Click 'Find My Journey' to continue"
     ]
   }
 }

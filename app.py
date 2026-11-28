@@ -88,7 +88,7 @@ Goal of the article: {art['goal']}
 Steps exactly as published:
 {steps}
 
-When you type into a search or station box that shows suggestions, click the matching suggestion instead of pressing Enter.
+When you type into a search or station box that shows suggestions, click the matching suggestion instead of pressing Enter. If a click opens a new tab, check every tab for the expected result before deciding a step failed.
 
 PHASE 1, LITERAL. Go to {start} and follow the published steps exactly as written, one at a time. Do not improvise, search, or look for alternatives. At every step, check that the screen matches the article's words: the same menu names, button labels and the success message. Stop Phase 1 at the first step where the screen does not match the words exactly, or where an error appears. A label that is different, moved, or missing counts as a mismatch even if something similar exists.
 
