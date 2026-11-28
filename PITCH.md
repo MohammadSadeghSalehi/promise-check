@@ -26,7 +26,7 @@ Narrated guides go stale as well. ElevenLabs transcribes the narration, the agen
 
 ## 1:40 Real sites
 
-We also ran it read-only on five live help articles from UK companies. One was fully correct. Three, at Next on Zendesk, National Express and SNCF Connect, tell you to press a button that now says something else. Once the agent was wrong, and a person caught it. When a site blocks bots, it reports blocked, not broken.
+We also ran it read-only on public help articles from UK and European companies. National Rail and Deutsche Bahn were spot on. At Next on Zendesk, National Express and SNCF Connect, the article tells you to press a button that now says something else. When the agent got a verdict wrong, a person caught it in review, and when a site blocks bots it says blocked, not broken.
 
 ## 2:10 Close
 
