@@ -1,0 +1,39 @@
+{
+  "tesco-facilities": {
+    "title": "Tesco: Store facilities information",
+    "company": "Tesco",
+    "article_url": "https://www.tesco.com/help/pages/in-store-faqs/information-about-our-stores/store-facilities-information",
+    "start_url": "https://www.tesco.com/store-locator/uk/",
+    "goal": "find the facilities of a Tesco store near 'London' and open its store details page",
+    "steps": [
+      "To find out about the facilities at a store near you, go to the store locator page and enter your postcode/town/city.",
+      "To search for specific facilities, use the 'Filter your search' options.",
+      "Then select 'Search' and go to the store details you want to look at."
+    ]
+  },
+  "amazon-country": {
+    "title": "Amazon: Change Your Language Preference and Country/Region Website",
+    "company": "Amazon",
+    "article_url": "https://www.amazon.co.uk/gp/help/customer/display.html?nodeId=GARKQZZYZ542RGWK",
+    "start_url": "https://www.amazon.co.uk",
+    "goal": "use the country/region menu on amazon.co.uk to switch to the Amazon Germany website, stopping when that site loads",
+    "steps": [
+      "Go on the top right corner of the page.",
+      "Select the drop-down menu below the flag, and select Change country/region.",
+      "Select your preferred country website from the menu.",
+      "Select Go to website."
+    ]
+  },
+  "barclays-branch": {
+    "title": "Barclays: What are your bank working days?",
+    "company": "Barclays",
+    "article_url": "https://www.barclays.co.uk/help/customer-services/working-day/",
+    "start_url": "http://ask.barclays.co.uk/branchfinder/",
+    "goal": "find a Barclays branch near 'Manchester' and see its opening hours",
+    "steps": [
+      "Search for a branch near you by entering a street name, town or post code in the search box",
+      "select the one you want from the results.",
+      "The opening hours will be shown on the left of the page along with the facilities available."
+    ]
+  }
+}

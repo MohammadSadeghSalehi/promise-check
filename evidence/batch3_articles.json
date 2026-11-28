@@ -1,0 +1,38 @@
+{
+  "db-train-types": {
+    "title": "Deutsche Bahn: Wie kann ich bei der Buchung das Verkehrsmittel (die Zug-Art) ausw\u00e4hlen?",
+    "company": "Deutsche Bahn",
+    "article_url": "https://www.bahn.de/service/fahrplaene/reiseauskunft",
+    "start_url": "https://www.bahn.de/buchung/intern/start",
+    "goal": "search Berlin Hbf to Hamburg Hbf for tomorrow on bahn.de and filter to long-distance trains only (Nur Fernverkehr), stopping at the list of connections without booking",
+    "steps": [
+      "Klicken Sie in der Reiseauskunft auf den Filter \"Verkehrsmittel\". Im DB Navigator finden Sie diesen Filter unter \"Optionen\", auf bahn.de in der Verbindungsauskunft.",
+      "W\u00e4hlen Sie zwischen \"Nur Nahverkehr\", \"Nur Fernverkehr\" oder \"Alle\". Sie k\u00f6nnen auch manuell verschiedene Verkehrsmittel an- und abw\u00e4hlen.",
+      "Sie erhalten dann nur Verbindungen mit den Verkehrsmitteln, die Sie aktiviert haben \u2013 zum Beispiel nur ICE- oder nur Nahverkehrs-Z\u00fcge."
+    ]
+  },
+  "sncf-search": {
+    "title": "SNCF Connect: Buy and book a train ticket online",
+    "company": "SNCF Connect",
+    "article_url": "https://www.sncf-connect.com/en-en/help/buy-book-train-ticket-online",
+    "start_url": "https://www.sncf-connect.com/en-en",
+    "goal": "search Paris to Lyon for next Friday for one adult and reach the price results after clicking View prices, without booking",
+    "steps": [
+      "click on the search bar on the home page of the website or app, then enter your destination and departure;",
+      "select your desired dates and times, adding a return if your request concerns a round-trip;",
+      "enter the information about the passenger(s), adding a discount code if you have one, and click on \"View prices\"."
+    ]
+  },
+  "trainline-railcards": {
+    "title": "Trainline: Digital Railcards",
+    "company": "Trainline",
+    "article_url": "https://support.thetrainline.com/hc/en-gb/articles/5186656502303-Digital-Railcards",
+    "start_url": "https://www.thetrainline.com",
+    "goal": "search London to Manchester for tomorrow for one adult with a 16-25 Railcard and reach the search results after Get times & tickets, without buying or signing in",
+    "steps": [
+      "Select where you\u2019re travelling from and to and the date and time you'd like to travel.",
+      "Add your passengers and their relevant Railcards.",
+      "Select \u2018Get times & tickets\u2019. If you're eligible for a discount, it will automatically be applied to your search results."
+    ]
+  }
+}

@@ -56,3 +56,26 @@ On real sites, the agent's raw verdict needs a human read before it's quoted. Th
 - **UNIQLO UK:** "Access Denied" page served to the cloud browser.
 - **Skyscanner:** "Are you a person or a robot?" press-and-hold check. The agent stopped and did not try to get past it.
 - These are bot protection, not product faults. Promise Check now reports them as **blocked**, separately from broken.
+
+## SNCF Connect: "Buy and book a train ticket online" (English site)
+
+- **Verdict: stale wording, confirmed. Small.**
+- **Article:** https://www.sncf-connect.com/en-en/help/buy-book-train-ticket-online. Step 3: "...and click on 'View prices'." Confirmed by a separate fetch of the live page.
+- **Live site:** the button reads **"See prices"**. See `sncf_14.png`. The search itself worked.
+- **Agent replay session:** c27a7848-46f7-4838-afa5-bf6e03225c0c
+
+## Deutsche Bahn: "Wie kann ich bei der Buchung das Verkehrsmittel auswählen?" (German)
+
+- **Verdict: promise kept.** The "Verkehrsmittel" filter and its options match the article.
+
+## Excluded: verdicts we do not trust (28 Nov, batch 3 and 4)
+
+- **Trainline (help centre on Zendesk):** the agent reported "broken" because the button said "Find cheap tickets", not "Get times & tickets". But the cloud browser was served Trainline's international site first and reached the UK site through menus, so the label may differ by region. Not presented.
+- **Tesco store locator:** the search led to a blank page twice. That could be bot handling rather than a real fault. Inconclusive, not presented.
+- **Amazon country switch:** the browser appeared to be located in France ("Deliver to France"), and Amazon's header menus change by country. Location-dependent, not presented.
+- **Barclays branch finder:** the article says opening hours are "on the left"; they were on the right at our window size. Trivial and layout-dependent, not presented.
+- **Lesson:** the cloud browser's location changes what sites show. A UK proxy (H's managed proxies support a country setting) would make UK checks fair. We haven't done that yet.
+
+## Airlines, GWR, Eurostar
+
+Grok searched twice and found no public help article from GWR, Eurostar, easyJet, Ryanair or Wizz Air that gives button-by-button steps for something doable without signing in. Their help content is mostly about booking flows that need an account or payment. None were checked.

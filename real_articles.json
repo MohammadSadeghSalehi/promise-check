@@ -1,42 +1,39 @@
 {
-  "hb-stock": {
-    "title": "Holland & Barrett: How do I check stock in store?",
-    "company": "Holland & Barrett",
-    "article_url": "https://help.hollandandbarrett.com/hc/en-gb/articles/19915780888722-How-do-I-check-stock-in-store",
-    "start_url": "https://www.hollandandbarrett.com/",
-    "goal": "See whether a product is in stock at nearby stores, stopping at the results without buying, reserving or signing in",
+  "tesco-facilities": {
+    "title": "Tesco: Store facilities information",
+    "company": "Tesco",
+    "article_url": "https://www.tesco.com/help/pages/in-store-faqs/information-about-our-stores/store-facilities-information",
+    "start_url": "https://www.tesco.com/store-locator/uk/",
+    "goal": "find the facilities of a Tesco store near 'London' and open its store details page",
     "steps": [
-      "Find the item online",
-      "Click on \u2018Store availability\u2019",
-      "Enter your postcode, town or city",
-      "You\u2019ll see nearby stores and whether the item is in stock"
+      "To find out about the facilities at a store near you, go to the store locator page and enter your postcode/town/city.",
+      "To search for specific facilities, use the 'Filter your search' options.",
+      "Then select 'Search' and go to the store details you want to look at."
     ]
   },
-  "uniqlo-instore": {
-    "title": "UNIQLO: How can I know if an item is available in store?",
-    "company": "UNIQLO",
-    "article_url": "https://faq-uk.uniqlo.com/articles/en_US/FAQ/How-can-I-know-if-an-item-is-available-in-store",
-    "start_url": "https://www.uniqlo.com/uk/en/",
-    "goal": "See in-store stock for a colour and size, including store details, without reserving it, stopping at the results without buying, reserving or signing in",
+  "amazon-country": {
+    "title": "Amazon: Change Your Language Preference and Country/Region Website",
+    "company": "Amazon",
+    "article_url": "https://www.amazon.co.uk/gp/help/customer/display.html?nodeId=GARKQZZYZ542RGWK",
+    "start_url": "https://www.amazon.co.uk",
+    "goal": "use the country/region menu on amazon.co.uk to switch to the Amazon Germany website, stopping when that site loads",
     "steps": [
-      "Select the colour and size you want to check, then click \"Find in store\".",
-      "Click \"Search\" to see stock availability across all branches.",
-      "Alternatively, you can enter a city or specific store name to narrow down your search.",
-      "After clicking \"Search\", you will see the stock status for your selected item.",
-      "You can filter results by ticking \"Show only in-store stock\" to see branches with available items,",
-      "Need the store address or opening hours? Just click \"Store details\" for more information."
+      "Go on the top right corner of the page.",
+      "Select the drop-down menu below the flag, and select Change country/region.",
+      "Select your preferred country website from the menu.",
+      "Select Go to website."
     ]
   },
-  "skyscanner-oneway": {
-    "title": "Skyscanner: How do I search for one-way flights?",
-    "company": "Skyscanner",
-    "article_url": "https://help.skyscanner.net/hc/en-gb/articles/115000001909-How-do-I-search-for-one-way-flights",
-    "start_url": "https://www.skyscanner.net/",
-    "goal": "Switch the public flight search to a one-way date, before booking, stopping at the results without buying, reserving or signing in",
+  "barclays-branch": {
+    "title": "Barclays: What are your bank working days?",
+    "company": "Barclays",
+    "article_url": "https://www.barclays.co.uk/help/customer-services/working-day/",
+    "start_url": "http://ask.barclays.co.uk/branchfinder/",
+    "goal": "find a Barclays branch near 'Manchester' and see its opening hours",
     "steps": [
-      "On the desktop website, click on the date in the depart field.",
-      "Click on this drop-down field and then choose the One way option.",
-      "On the mobile website, select the Choose dates field."
+      "Search for a branch near you by entering a street name, town or post code in the search box",
+      "select the one you want from the results.",
+      "The opening hours will be shown on the left of the page along with the facilities available."
     ]
   }
 }
