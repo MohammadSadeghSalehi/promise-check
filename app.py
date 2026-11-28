@@ -31,6 +31,8 @@ ARTICLES_ORIGINAL = ROOT / "articles.original.json"
 RUNS = ROOT / "runs.json"
 REAL_ARTICLES = ROOT / "real_articles.json"  # published articles from real public sites, checked read-only
 REAL_RUNS = ROOT / "real_runs.json"
+GUIDES = ROOT / "guides.json"  # narrated how-to guides: ElevenLabs transcribes them, the agent checks them
+GUIDES_ORIGINAL = ROOT / "guides.original.json"
 if not ARTICLES_ORIGINAL.exists():
     shutil.copy(ARTICLES, ARTICLES_ORIGINAL)
 
@@ -77,9 +79,16 @@ THIS IS A REAL COMPANY'S PUBLIC WEBSITE. Never sign in, create an account, buy, 
 """
 
 
+TRANSCRIPT_NOTE = """
+These steps are a speech-to-text transcript of a narrated video guide. Ignore capitalisation, punctuation and filler words such as greetings; match the words the narrator says against the screen.
+"""
+
+
 def prompt_for(slug, art):
     steps = "\n".join(f"{i}. {s}" for i, s in enumerate(art["steps"], 1))
     real = "start_url" in art
+    if art.get("audio"):
+        steps = TRANSCRIPT_NOTE + steps
     start = art["start_url"] if real else f"{PUBLIC_URL}/app"
     scope = "on this website, without using its help pages" if real else "inside the app (never the /help pages)"
     return f"""You are auditing a help-centre article against the live product. The article is a promise to customers.
@@ -189,6 +198,8 @@ def finish_if_done(sweep_id):
         if sweep.get("recorded"):
             return
         sweep["recorded"] = True
+        if sweep.get("set") == "voice":  # a separate showcase: keep the sandbox score to the three articles
+            return
         if sweep.get("set") == "real":  # real sites have no planted answer: keep a dated log, not a score
             log = json.loads(REAL_RUNS.read_text()) if REAL_RUNS.exists() else []
             for slug, c in sweep["articles"].items():
@@ -217,18 +228,51 @@ def busy():
 
 def start_recheck(slug):
     """Re-run one article inside the current sweep, e.g. right after a correction was approved."""
-    art = load_articles()[slug]
+    art = (load_guides() if sweep.get("set") == "voice" else load_articles())[slug]
     with lock:
-        sweep["articles"][slug] = {"status": "queued", "title": art["title"], "steps": art["steps"], "recheck": True}
+        sweep["articles"][slug] = {"status": "queued", "title": art["title"], "steps": art["steps"], "recheck": True,
+                                   "audio": art.get("audio")}
     threading.Thread(target=run_article, args=(sweep["id"], slug, art), daemon=True).start()
 
 
+def eleven_key():
+    return os.getenv("ELEVENLABS_KEY") or os.getenv("ELEVENLABS_API_KEY")
+
+
+def transcribe(path):
+    """ElevenLabs Scribe: narrated guide -> one step per sentence."""
+    r = httpx.post("https://api.elevenlabs.io/v1/speech-to-text", headers={"xi-api-key": eleven_key()},
+                   data={"model_id": "scribe_v1"}, files={"file": open(ROOT / path, "rb")}, timeout=120)
+    r.raise_for_status()
+    text = r.json()["text"]
+    return [s.strip() + "." for s in text.replace("?", ".").replace("!", ".").split(".") if s.strip()]
+
+
+def record_guide(steps, out_path):
+    """ElevenLabs TTS: re-record the narrated guide from approved corrected steps."""
+    script = " ".join(steps)  # the agent's corrected steps already keep the narrator's own opening
+    voice = os.getenv("ELEVENLABS_VOICE", "JBFqnCBsd6RMkjVDRZzb")
+    r = httpx.post(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}", headers={"xi-api-key": eleven_key()},
+                   json={"text": script, "model_id": "eleven_turbo_v2_5"}, timeout=60)
+    r.raise_for_status()
+    (ROOT / out_path).write_bytes(r.content)
+
+
+def load_guides():
+    guides = json.loads(GUIDES.read_text())
+    for g in guides.values():  # transcripts are what the agent checks; recompute whenever the audio changes
+        if g.get("transcribed_from") != g["audio"]:
+            g["steps"], g["transcribed_from"] = transcribe(g["audio"]), g["audio"]
+    GUIDES.write_text(json.dumps(guides, indent=2))
+    return guides
+
+
 def start_sweep(which="demo"):
-    arts = json.loads(REAL_ARTICLES.read_text()) if which == "real" else load_articles()
+    arts = {"real": lambda: json.loads(REAL_ARTICLES.read_text()), "voice": load_guides}.get(which, load_articles)()
     sweep_id = str(time.time())
     with lock:
         sweep.update(id=sweep_id, started=time.time(), release=dict(release), recorded=False, set=which,
-                     articles={s: {"status": "queued", "title": a["title"], "steps": a["steps"],
+                     articles={s: {"status": "queued", "title": a["title"], "steps": a["steps"], "audio": a.get("audio"),
                                    "company": a.get("company"), "article_url": a.get("article_url")} for s, a in arts.items()})
     for slug, art in arts.items():
         threading.Thread(target=run_article, args=(sweep_id, slug, art), daemon=True).start()
@@ -361,7 +405,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(RELEASE_PAGE.replace("__BOXES__", boxes))
         if u.path == "/api/state":
             with lock:
-                arts = json.loads(REAL_ARTICLES.read_text()) if sweep.get("set") == "real" else load_articles()
+                arts = {"real": lambda: json.loads(REAL_ARTICLES.read_text()),
+                        "voice": lambda: json.loads(GUIDES.read_text())}.get(sweep.get("set"), load_articles)()
                 return self.send(json.dumps({"release": release, "sweep": sweep, "runs": load_runs()[-12:],
                                              "articles": arts, "has_real": REAL_ARTICLES.exists()}), "application/json")
         if u.path == "/shot":
@@ -380,6 +425,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "max-age=3600")
             self.end_headers()
             return self.wfile.write(body)
+        if u.path.startswith("/guides/"):
+            name = u.path.removeprefix("/guides/")
+            f = ROOT / "assets" / "guides" / name
+            if "/" in name or not name.endswith(".mp3") or not f.is_file():  # only our own guide recordings
+                return self.send("not found", code=404)
+            return self.send(f.read_bytes(), "audio/mpeg")
         if u.path == "/tts":
             audio = tts(q.get("text", [""])[0][:300])
             return self.send(audio, "audio/mpeg") if audio else self.send("no ElevenLabs key", code=503)
@@ -409,9 +460,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(RELEASE_DONE.replace("__MSG__", "Shipped. Watch the screen."))
         if u.path == "/api/sweep":
             which = form.get("set", ["demo"])[0]
+            if which == "voice" and not eleven_key():
+                return self.send('{"error":"voice guides need ELEVENLABS_KEY"}', "application/json", 400)
             if which == "real" and not REAL_ARTICLES.exists():
                 return self.send('{"error":"no real_articles.json"}', "application/json", 400)
-            start_sweep(which)
+            try:
+                start_sweep(which)
+            except httpx.HTTPError as e:  # transcription failed: say so instead of hanging the dashboard
+                return self.send(json.dumps({"error": f"ElevenLabs transcription failed: {e}"}), "application/json", 502)
             return self.send("{}", "application/json")
         if u.path == "/api/recheck":
             slug = form.get("slug", [""])[0]
@@ -421,6 +477,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send("{}", "application/json")
         if u.path == "/api/reset":
             shutil.copy(ARTICLES_ORIGINAL, ARTICLES)
+            shutil.copy(GUIDES_ORIGINAL, GUIDES)
             with lock:
                 for k in release:
                     release[k] = False
@@ -436,6 +493,18 @@ class Handler(BaseHTTPRequestHandler):
                 steps = (card.get("verdict") or {}).get("corrected_steps")
             if not steps:
                 return self.send('{"error":"no correction"}', "application/json", 400)
+            if sweep.get("set") == "voice":
+                guides = json.loads(GUIDES.read_text())
+                new_audio = f"assets/guides/{slug}.v{int(time.time())}.mp3"
+                try:
+                    record_guide(steps, new_audio)
+                except httpx.HTTPError as e:
+                    return self.send(json.dumps({"error": f"ElevenLabs failed: {e}"}), "application/json", 502)
+                guides[slug]["audio"] = new_audio  # the next check re-transcribes this new recording
+                GUIDES.write_text(json.dumps(guides, indent=2))
+                with lock:
+                    card.update(decision="approved", new_audio=new_audio)
+                return self.send("{}", "application/json")
             arts = load_articles()
             arts[slug]["steps"] = steps
             ARTICLES.write_text(json.dumps(arts, indent=2))

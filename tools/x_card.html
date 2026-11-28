@@ -43,6 +43,10 @@ h1{font-size:72px;line-height:1.05;letter-spacing:-.035em;font-weight:700;text-a
 h1 span{color:var(--lilac)}
 .brand{position:absolute;left:64px;bottom:52px;font-size:22px;font-weight:600;letter-spacing:-.01em;color:var(--mute)}
 .brand b{color:var(--text)}
+.brand{display:flex;align-items:center;gap:22px}
+.by{color:var(--mute);font-weight:500;margin-left:14px}
+.logo-h{height:42px;width:auto;opacity:.92}
+.logo-11{height:17px;width:auto;opacity:.92}
 </style>
 </head>
 <body>
@@ -61,6 +65,6 @@ h1 span{color:var(--lilac)}
     </div>
   </div>
   <h1>Your help centre, <span>tested by an AI agent.</span></h1>
-  <div class="brand"><b>Promise Check</b> · built on H Company's Agents API · voice alerts by ElevenLabs</div>
+  <div class="brand"><b>Promise Check</b><span class="by">built on</span><img class="logo-h" src="../assets/logos/h-logo-white.svg" alt="H Company"><span class="by">voice by</span><img class="logo-11" src="../assets/logos/elevenlabs-logo-white.svg" alt="ElevenLabs"></div>
 </body>
 </html>

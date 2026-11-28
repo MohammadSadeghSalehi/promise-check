@@ -88,6 +88,7 @@ table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.6rem}td,t
   <div class="actions">
     <button class="primary" onclick="post('/api/sweep')">Run sweep</button>
     <button id="real" hidden onclick="post('/api/sweep','set=real')">Check real sites</button>
+    <button onclick="post('/api/sweep','set=voice')">Check voice guide</button>
     <button onclick="post('/api/reset')">Reset</button>
     <button id="sound" onclick="enableSound()">Sound off</button>
   </div>
@@ -120,7 +121,10 @@ const NAMES = {rename_cancel:"Cancel renamed", move_address:"Address moved", bre
 let REAL = false;
 function card(slug, c, art){
   const state = c.status === "done" ? c.outcome : c.status, v = c.verdict || {};
-  const source = c.company ? `<div class="thoughts" style="min-height:0">${esc(c.company)} · <a href="${esc(c.article_url)}" target="_blank" rel="noopener">published article</a> · checked read-only</div>` : "";
+  const guide = f => `/guides/${esc(String(f).split("/").pop())}`;
+  const audio = c.audio ? `<div class="box"><h4>Narrated guide · transcribed by ElevenLabs Scribe</h4><audio controls preload="none" src="${guide(c.audio)}" style="width:100%"></audio></div>` : "";
+  const reRecorded = c.new_audio ? `<div class="box"><h4>Voice-over re-recorded by ElevenLabs</h4><audio controls preload="none" src="${guide(c.new_audio)}" style="width:100%"></audio></div>` : "";
+  const source = audio + (c.company ? `<div class="thoughts" style="min-height:0">${esc(c.company)} · <a href="${esc(c.article_url)}" target="_blank" rel="noopener">published article</a> · checked read-only</div>` : "");
   const shot = c.shot ? `<img class="shot" src="/shot?src=${encodeURIComponent(c.shot)}" alt="What the agent sees">` : `<div class="shot"></div>`;
   const failIdx = (v.failed_step || 0) - 1, done = c.status === "done";
   const steps = (c.steps || []).map((s, i) => `<li class="${done && state !== "kept" && i === failIdx ? "bad" : ""}">${esc(s)}</li>`).join("");
@@ -134,7 +138,7 @@ function card(slug, c, art){
     const fixed = (v.corrected_steps || []).map(s => `<li class="new">${esc(s)}</li>`).join("");
     const act = REAL ? `<span class="decision">Draft only: we never edit another company's help centre</span>`
       : c.decision === "approved"
-      ? `<div class="actions"><span class="decision ok">Approved and published to the help centre</span><button onclick="post('/api/recheck','slug=${slug}')">Re-check article</button></div>`
+      ? `${reRecorded}<div class="actions"><span class="decision ok">${c.new_audio ? "Approved: new voice-over recorded" : "Approved and published to the help centre"}</span><button onclick="post('/api/recheck','slug=${slug}')">Re-check ${c.new_audio ? "guide" : "article"}</button></div>`
       : c.decision ? `<span class="decision no">Correction rejected</span>`
       : `<div class="actions"><button class="go" onclick="post('/api/approve','slug=${slug}')">Approve correction</button><button onclick="post('/api/reject','slug=${slug}')">Reject</button></div>`;
     extra += `<div class="cols"><div class="box"><h4>Published</h4><ol>${steps}</ol></div><div class="box"><h4>Verified correction</h4><ol>${fixed}</ol></div></div>${act}`;

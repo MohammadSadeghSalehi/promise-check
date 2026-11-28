@@ -13,3 +13,7 @@ PLAN.md
 real_runs.json
 assets/*.log
 assets/real_shortlist.json
+assets/guides/*.v*.mp3
+assets/grok*/
+assets/bg/log.txt
+assets/bg2/log.txt
