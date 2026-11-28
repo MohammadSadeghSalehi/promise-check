@@ -366,13 +366,13 @@ def help_route(path):
 
 PHONE_STYLE = """<meta name=viewport content="width=device-width,initial-scale=1"><style>
 :root{--ink:#0B0A10;--text:#F3F0FA;--mute:#9C96AE;--lilac:#B8A6FF;--line:rgba(255,255,255,.08)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;background:radial-gradient(120% 60% at 50% 0%,#221a3d 0%,var(--ink) 60%);color:var(--text);font:100%/1.5 system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;overflow-x:hidden;background:radial-gradient(120% 60% at 50% 0%,#221a3d 0%,var(--ink) 60%);color:var(--text);font:100%/1.5 system-ui,-apple-system,sans-serif}
 h2{font-size:1.75rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 .4rem}p{color:var(--mute);margin:0 0 1.2rem}
-label{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;transition:transform 100ms ease-out}
+label{overflow-wrap:anywhere;display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;transition:transform 100ms ease-out}
 label:active,button:active{transform:scale(.97)}input{width:22px;height:22px;accent-color:var(--lilac);flex:none;margin-top:2px}
 button{width:100%;margin-top:14px;padding:17px;font:600 1.1rem system-ui;border:0;border-radius:16px;background:var(--lilac);color:#140f24;transition:transform 100ms ease-out}
-.done{font-size:1.5rem;letter-spacing:-.02em;margin-top:30vh;text-align:center}</style>"""
-RELEASE_PAGE = PHONE_STYLE + """<title>Ship a release</title><h2>Ship a release to Brewbox</h2><p>Tick any changes. Nobody on stage can see what you pick.</p><form method=post action=/release>__BOXES__<button>Ship release</button></form>"""
+.done{font-size:1.6rem;line-height:1.2;letter-spacing:-.02em;margin-top:24vh;text-align:center}.done p{font-size:1.05rem;letter-spacing:0;margin:1rem auto 0;max-width:30ch}.done a{display:inline-block;margin-top:1.5rem;color:var(--lilac);font-size:1rem}</style>"""
+RELEASE_PAGE = PHONE_STYLE + """<title>Ship a release</title><h2>Ship a secret release to Brewbox</h2><p>Pick any changes, or none. The agents don't know what you chose.</p><form method=post action=/release>__BOXES__<button>Ship secret release</button></form>"""
 RELEASE_DONE = PHONE_STYLE + """<title>Release</title><div class=done>__MSG__</div>"""
 
 
@@ -425,6 +425,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "max-age=3600")
             self.end_headers()
             return self.wfile.write(body)
+        if u.path == "/api/findings":  # verified real-site findings, read-only evidence
+            return self.send((ROOT / "evidence" / "findings.json").read_bytes(), "application/json")
+        if u.path.startswith("/evidence/"):
+            name = u.path.removeprefix("/evidence/")
+            shots = {f.get("shot") for f in json.loads((ROOT / "evidence" / "findings.json").read_text())}
+            if name not in shots:  # only the screenshots the findings cite
+                return self.send("not found", code=404)
+            return self.send((ROOT / "evidence" / name).read_bytes(), "image/jpeg")
         if u.path == "/logo.svg":
             return self.send((ROOT / "assets/logos/promise-check-mark.svg").read_bytes(), "image/svg+xml")
         if u.path.startswith("/guides/"):
@@ -451,7 +459,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send('{"error":"presenter only"}', "application/json", 403)
         if u.path in ("/release", "/api/sweep", "/api/reset") and busy():
             # Changing the app under running agents would corrupt their verdicts.
-            msg = "A sweep is running. Try again when it finishes."
+            msg = "Agents are mid-run. Try again in a minute."
             return self.send(RELEASE_DONE.replace("__MSG__", msg) if u.path == "/release" else json.dumps({"error": msg}),
                              "text/html; charset=utf-8" if u.path == "/release" else "application/json", 409)
         if u.path == "/release":
@@ -459,7 +467,7 @@ class Handler(BaseHTTPRequestHandler):
                 for k in release:
                     release[k] = k in form
             start_sweep()
-            return self.send(RELEASE_DONE.replace("__MSG__", "Shipped. Watch the screen."))
+            return self.send(RELEASE_DONE.replace("__MSG__", "Release shipped.<p>Three agents are now reading Brewbox's help articles. Look at the big screen: they'll find what you changed in about a minute.</p><a href=/release>Ship another</a>"))
         if u.path == "/api/sweep":
             which = form.get("set", ["demo"])[0]
             if which == "voice" and not eleven_key():
