@@ -16,7 +16,7 @@
 *{box-sizing:border-box;margin:0}
 html{background:radial-gradient(70% 45% at 50% -8%,rgba(184,166,255,.22),transparent 65%),var(--ink) no-repeat;background-color:var(--ink)}
 body{color:var(--text);font:100%/1.55 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-#field{position:absolute;top:0;left:0;width:100%;height:100vh;z-index:-1;pointer-events:none;-webkit-mask:radial-gradient(80% 60% at 50% 0,#000,transparent 75%);mask:radial-gradient(80% 60% at 50% 0,#000,transparent 75%)}
+#field{position:absolute;top:0;left:0;width:100%;height:100vh;z-index:-1;pointer-events:none;-webkit-mask:radial-gradient(100% 75% at 50% 0,#000 30%,transparent 85%);mask:radial-gradient(100% 75% at 50% 0,#000 30%,transparent 85%)}
 ::selection{background:rgba(184,166,255,.4);color:#fff}
 :focus-visible{outline:2px solid var(--lilac);outline-offset:3px;border-radius:8px}
 a{color:inherit}
@@ -173,68 +173,60 @@ fetch("/api/stats").then(r => r.json()).then(s => { if (s.releases >= 12) { scor
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .12});
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
-// The field: a lattice of points (the product) that one lilac trace walks through (the agent following an article).
+// The field: slow light in the brand colours, and a silk ribbon (the agent's path) drifting through it.
 (() => {
   const cv = document.getElementById("field"), cx = cv.getContext && cv.getContext("2d");
   if (!cx) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(hover: none)").matches;
-  const G = 56, R = 120; let W, H, pts = [], cols, rows, dpr, trace, runs = 0, flash = null, mx = -1e4, my = -1e4, sx = -1e4, sy = -1e4, last = 0, on = true;
+  let W, H, dpr, mx = .5, my = .3, sx = .5, sy = .3, last = 0, on = true;
+  // Soft light fields: colour, radius (share of width), and a slow orbit for each.
+  const blobs = [
+    {c: "184,166,255", a: .30, r: .55, x: .30, y: .10, ax: .18, ay: .10, f: .050, p: 0},
+    {c: "120,92,230",  a: .30, r: .60, x: .72, y: .18, ax: .16, ay: .12, f: .037, p: 2},
+    {c: "212,255,58",  a: .07, r: .35, x: .55, y: .55, ax: .25, ay: .10, f: .043, p: 4},
+    {c: "184,166,255", a: .16, r: .40, x: .50, y: .45, ax: .30, ay: .08, f: .029, p: 1},
+  ];
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 1.5); W = document.documentElement.clientWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cols = Math.ceil(W / G) + 1; rows = Math.ceil(H * .75 / G) + 1; pts = [];
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++)
-      pts.push({x: i * G + (Math.random() - .5) * 12, y: j * G + (Math.random() - .5) * 12, ph: Math.random() * 6.28, sp: 6.28 / (12 + Math.random() * 8), b: 0});
-    trace = null;
   }
-  const at = (i, j) => pts[j * cols + i];
-  function newTrace() {
-    let i = Math.floor(cols * (.15 + Math.random() * .7)), j = Math.floor(Math.random() * Math.min(rows, 4));
-    const path = [at(i, j)];
-    for (let k = 0; k < 14; k++) { Math.random() < .6 ? i += Math.random() < .5 ? -1 : 1 : j++; i = Math.max(0, Math.min(cols - 1, i)); j = Math.min(rows - 1, j); path.push(at(i, j)); }
-    trace = {path, d: 0}; runs++;
+  function ribbon(t, y0, amp, hue, alpha, speed) {
+    // A ribbon of fine curves, each a little out of phase, so it reads as one soft fold of silk.
+    for (let k = 0; k < 18; k++) {
+      const o = k / 17, ph = t * speed + o * 1.1;
+      cx.strokeStyle = `rgba(${hue},${alpha * Math.sin(o * Math.PI)})`;
+      cx.beginPath();
+      for (let x = -20; x <= W + 20; x += 16) {
+        const u = x / W, lean = (sx - .5) * 40 * Math.exp(-((u - sx) ** 2) * 8);
+        const y = y0 + Math.sin(u * 5.2 + ph) * amp + Math.sin(u * 2.1 - ph * .7 + o * 2) * amp * .6 + o * 26 + lean;
+        x === -20 ? cx.moveTo(x, y) : cx.lineTo(x, y);
+      }
+      cx.stroke();
+    }
   }
-  const pos = (p, t) => [p.x + Math.sin(t * p.sp + p.ph) * 3, p.y + Math.cos(t * p.sp * .8 + p.ph) * 3];
   function frame(ts) {
     if (!on) return;
     if (!still) requestAnimationFrame(frame);
     if (ts - last < 33 && !still) return;  // about 30 fps is plenty for a background
-    last = ts; const t = ts / 1000;
+    last = ts; const t = still ? 8 : ts / 1000;
+    sx += (mx - sx) * .04; sy += (my - sy) * .04;
     cx.clearRect(0, 0, W, H);
-    sx += (mx - sx) * .06; sy += (my - sy) * .06;
-    const hx = W / 2, hy = Math.min(H * .32, 300);
-    for (const p of pts) {
-      let [x, y] = pos(p, t); const dx = sx - x, dy = sy - y, d = Math.hypot(dx, dy);
-      let a = .2;
-      if (d < 160) { const k = 1 - d / 160; a += .3 * k; x += dx / (d || 1) * 4 * k; y += dy / (d || 1) * 4 * k; }
-      if (Math.abs(x - hx) < 340 && Math.abs(y - hy) < R) a *= .4;  // calm zone behind the headline
-      cx.fillStyle = `rgba(184,166,255,${a})`; cx.fillRect(x - 1, y - 1, 2, 2);
+    cx.globalCompositeOperation = "lighter";
+    for (const b of blobs) {
+      const x = (b.x + Math.sin(t * b.f * 6.28 + b.p) * b.ax + (sx - .5) * .08) * W;
+      const y = (b.y + Math.cos(t * b.f * 4.4 + b.p) * b.ay + (sy - .3) * .05) * H;
+      const r = b.r * Math.max(W, 700), g = cx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${b.c},${b.a})`); g.addColorStop(.5, `rgba(${b.c},${b.a * .35})`); g.addColorStop(1, `rgba(${b.c},0)`);
+      cx.fillStyle = g; cx.fillRect(0, 0, W, H);
     }
-    if (still) return;
-    if (!trace) newTrace();
-    trace.d += 40 / 30;
-    const seg = [];
-    for (let k = 0; k < trace.path.length - 1; k++) { const [x1, y1] = pos(trace.path[k], t), [x2, y2] = pos(trace.path[k + 1], t); seg.push([x1, y1, x2, y2, Math.hypot(x2 - x1, y2 - y1)]); }
-    const total = seg.reduce((s, q) => s + q[4], 0); let acc = 0;
-    cx.lineWidth = 1.6; cx.lineCap = "round";
-    for (const [x1, y1, x2, y2, L] of seg) {
-      const a0 = acc, a1 = acc + L; acc = a1;
-      if (a0 > trace.d || a1 < trace.d - 240) continue;
-      const s0 = Math.max(a0, trace.d - 240), s1 = Math.min(a1, trace.d), f0 = (s0 - a0) / L, f1 = (s1 - a0) / L;
-      const g = cx.createLinearGradient(x1 + (x2 - x1) * f0, y1 + (y2 - y1) * f0, x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1);
-      g.addColorStop(0, `rgba(184,166,255,${.55 * (1 - (trace.d - s0) / 240)})`); g.addColorStop(1, `rgba(184,166,255,${.55 * (1 - (trace.d - s1) / 240)})`);
-      cx.strokeStyle = g; cx.beginPath(); cx.moveTo(x1 + (x2 - x1) * f0, y1 + (y2 - y1) * f0); cx.lineTo(x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1); cx.stroke();
-    }
-    if (trace.d > total + 240) { if (runs % 3 === 0) { const e = trace.path.at(-1); flash = {p: e, t0: t}; } trace = null; }
-    if (flash) {
-      const k = 1 - (t - flash.t0) / 2;
-      if (k <= 0) flash = null;
-      else { const [x, y] = pos(flash.p, t); cx.fillStyle = `rgba(212,255,58,${.5 * k})`; cx.beginPath(); cx.arc(x, y, 2.5, 0, 6.28); cx.fill(); }
-    }
+    cx.lineWidth = 1;
+    ribbon(t, H * .16, H * .05, "200,188,255", .22, .22);
+    ribbon(t + 40, H * .62, H * .06, "184,166,255", .16, .17);
+    cx.globalCompositeOperation = "source-over";
   }
   const go = v => { if (v === on) return; on = v; if (on) requestAnimationFrame(frame); };
   size(); addEventListener("resize", () => { size(); if (still) frame(0); });
-  if (!touch && !still) addEventListener("pointermove", e => { mx = e.pageX; my = e.pageY; }, {passive: true});
+  if (!touch && !still) addEventListener("pointermove", e => { mx = e.clientX / W; my = e.clientY / H; }, {passive: true});
   document.addEventListener("visibilitychange", () => go(!document.hidden));
   new IntersectionObserver(([e]) => go(e.isIntersecting && !document.hidden)).observe(document.querySelector(".hero"));
   requestAnimationFrame(frame);
