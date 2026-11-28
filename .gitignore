@@ -28,3 +28,4 @@ video/launch/review_*.jpg
 video/launch/music_test.mp3
 video/launch/render.js
 video/launch/mix.py
+.DS_Store

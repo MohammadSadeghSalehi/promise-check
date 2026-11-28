@@ -1,0 +1,30 @@
+# X thread (Best X post prize: most views by Saturday 5 December)
+
+Rules: tag @hcompany_ai and @encodeclub, then drop the post link in the hackathon's Discord channel.
+
+## Post 1: attach video/launch/promise-check-x-cut.mp4 (35 s)
+
+Every help article is a promise. Then a release moves the button, and the promise quietly breaks.
+
+So today I built Promise Check: AI agents that follow every help article, word for word, after each release.
+
+Out of date → it drafts the fix. Broken → it proposes an incident. A person approves both.
+
+Built at the @hcompany_ai computer-use hackathon. Always great to be back at @encodeclub 🫶
+
+## Post 2 (reply): attach video/launch/promise-check-launch.mp4 (58 s)
+
+The full film. A judge secretly breaks our sandbox app from their phone, and the agents find what changed:
+- 30/30 verdicts correct across 10 secret releases (sandbox)
+- narrated video guides too: @elevenlabsio transcribes, the agent checks, the voice-over is re-recorded once a fix is approved
+- read-only checks of real help centres spotted drifted wording at Next, National Express and SNCF Connect
+
+Code and live demo: github.com/MohammadSadeghSalehi/promise-check
+
+## Tips for views
+
+- Post as soon as possible: the prize is views by 5 December.
+- Upload the video natively (not a link); X autoplays it muted, and the captions are burned in.
+- Keep the first line as the hook; it is what shows before "Show more".
+- Reply to your own post with the full film to keep the thread alive, and share the link in the Discord channel.
+- Image fallback: assets/x_post.png with Post 1's text.

@@ -1,40 +1,94 @@
-# Promise Check
+<p align="center">
+  <img src="assets/logos/promise-check-mark.svg" width="96" alt="Promise Check logo">
+</p>
 
-**Your help centre is a test suite of every journey your customers take. Nobody runs it. Promise Check runs it after every release.**
+<h1 align="center">Promise Check</h1>
 
-Every help article is a promise: "Go to Account, click Cancel subscription." Products ship weekly and articles don't keep up, so customers follow dead instructions, get stuck, and open a ticket. Sometimes the journey isn't just mis-documented but actually broken, and nobody finds out until complaints arrive.
+<p align="center"><b>Your help centre is a test suite nobody runs. Promise Check runs it after every release.</b></p>
 
-Promise Check hands each help article to an [H Company](https://hcompany.ai) computer-use agent, which follows it word for word on the live product, like a customer would. Each article gets one of three verdicts:
+<p align="center">
+  <a href="https://promise-check.onrender.com"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-promise--check.onrender.com-B8A6FF?style=flat-square"></a>
+  <a href="video/launch/promise-check-launch.mp4"><img alt="Launch film" src="https://img.shields.io/badge/launch%20film-58%20s-D4FF3A?style=flat-square"></a>
+  <a href="https://hcompany.ai/agents-api"><img alt="Built on H Company Agents API" src="https://img.shields.io/badge/built%20on-H%20Company%20Agents%20API-F3F0FA?style=flat-square"></a>
+  <a href="https://elevenlabs.io"><img alt="Voice by ElevenLabs" src="https://img.shields.io/badge/voice-ElevenLabs-F3F0FA?style=flat-square"></a>
+</p>
+
+<p align="center"><img src="docs/hero.jpg" width="820" alt="A help article says 'Account › Cancel subscription'; the agent finds 'Account › Manage plan › End membership' in the live product and drafts the corrected article"></p>
+
+Every help article is a promise: *"Go to Account, click Cancel subscription."* Then a release renames the button, and the customer following that article gets stuck.
+
+Promise Check hands each help article to an [H Company](https://hcompany.ai) computer-use agent, which follows it word for word on the running product, the way a customer would.
+
+<p align="center"><img src="docs/demo.gif" width="820" alt="The dashboard after a release: one article kept, one stale with a drafted fix, one broken journey with a proposed incident"></p>
 
 | Verdict | What happens next |
 |---|---|
-| **Promise kept** | Nothing to do |
-| **Article is stale** (a button was renamed or moved) | The agent finds the new route, completes it, and writes a verified correction. A human approves it, the help centre updates, and a re-check turns it green |
-| **Journey is broken** (the goal can't be reached) | A proposed incident with the failing step, a screenshot and the agent's replay, flagged with "customer tickets so far: 0". A human declares it, and an ElevenLabs voice announces the alert |
+| 🟢 **Promise kept** | Nothing to do. |
+| 🟠 **Article is stale** (a button was renamed or moved) | The agent finds the new route, completes it, and drafts a verified correction. A person approves it, the help centre updates, and a re-check proves it. |
+| 🔴 **Journey is broken** (the goal can't be reached) | It proposes an incident with the failing step, a screenshot and the agent's replay. A person declares it, and an ElevenLabs voice alert plays. |
+| ⚪ **Blocked** (captcha or access denied) | No verdict. The agent never tries to get past bot checks. |
 
-## Why it needs a computer-use agent
+Nothing is published and no incident is declared until a person clicks.
 
-A help article is prose written for a person looking at a screen. No test script exists for it, and no selector maps to "click Cancel subscription". The agent reads the instruction, looks at the real interface, and acts, which is exactly what the customer does.
+## How it works
 
-The agent runs in two passes. The **literal pass** follows the published wording and stops at the first mismatch, even if a similar button exists, so a capable agent can't quietly work around a stale article. The **explore pass** then tries to reach the goal by any route. Together they separate "the docs are wrong" (fix the article) from "the product is broken" (raise an incident).
+```mermaid
+flowchart LR
+    R[Release ships] --> A[Help articles<br/>and narrated guides]
+    A -->|ElevenLabs speech-to-text<br/>for video and audio| S[Published steps]
+    S --> L[Literal pass<br/>H agent follows each step word for word]
+    L -->|every step matches| K[Promise kept]
+    L -->|first mismatch| E[Explore pass<br/>find the goal by any route]
+    E -->|goal reached| F[Draft verified fix<br/>person approves → re-check]
+    E -->|goal unreachable| I[Propose incident<br/>person declares → voice alert]
+```
 
-## Demo
+The **literal pass** stops at the first mismatch, even if a similar button exists, so a capable agent can't quietly work around a stale article. The **explore pass** then tries to reach the goal by any route. Comparing the two separates *the docs are wrong* from *the product is broken*.
 
-`Brewbox` is a sandbox coffee-subscription app with its own help centre. A judge scans the QR code on the dashboard and secretly ships a release: renaming Cancel, moving the address form, or shipping a bug in Pause. Three agents then sweep the three articles in parallel, and the run-history panel scores every sweep against the release that was actually shipped.
+A help article is prose written for a person looking at a screen. There's no selector for "click Cancel subscription" and no test script behind it, which is why this needs an agent that reads the screen.
+
+<p align="center"><img src="docs/agents-running.jpg" width="820" alt="Three H agents mid-run, each following one help article on the live sandbox app with a step tracker and a live browser view"></p>
+
+## The demo
+
+**Brewbox** is a sandbox coffee-subscription app with its own help centre. A judge scans a QR code and secretly ships a release from their phone: rename the Cancel button, move the address form, or ship a bug in Pause. Three agents then check the three articles in parallel. The answer key stays hidden until the verdicts land, and every sweep is scored against it.
+
+**Sandbox record:** 30 of 30 verdicts correct across 10 secret releases.
+
+<p align="center"><img src="docs/dashboard.jpg" width="820" alt="Promise Check dashboard with verdict bands, the hidden-then-revealed answer key, and the published versus fixed steps"></p>
+
+### Narrated guides
+
+Video guides and recorded support-line answers make the same promises out loud. ElevenLabs Scribe transcribes them, the same agent checks them, and once a person approves the fix, ElevenLabs re-records the narration, which is then transcribed and checked again. (Sandbox demo: a Brewbox video guide and a support-line answer.)
+
+## Real help centres
+
+We also ran it read-only on published articles from real companies: no sign-in, no purchases, non-essential cookies rejected. Every finding below was checked by a person against the agent's screenshot.
+
+<p align="center"><img src="docs/real-sites.jpg" width="820" alt="Three real findings: Next, National Express and SNCF Connect, each showing the article's wording struck through and the live button label"></p>
+
+| Company | The article says | The live site shows |
+|---|---|---|
+| [Next](https://zendesk.next.co.uk/hc/en-gb/articles/4407489456657-What-are-my-delivery-options) (Zendesk help centre) | Click "Stock Check & Reserve" | **STORE STOCK CHECKER** |
+| [National Express](https://faq.nationalexpress.com/s/article/How-do-I-use-the-journey-planner-1581438958098) | Click "Find My Journey" | **Search** |
+| [SNCF Connect](https://www.sncf-connect.com/en-en/help/buy-book-train-ticket-online) | Click on "View prices" | **See prices** |
+
+These are small wording drifts, not outages. National Rail and Deutsche Bahn articles checked out as correct. Where the agent got a verdict wrong, or a site blocked it, that's recorded too: see [evidence/FINDINGS.md](evidence/FINDINGS.md).
 
 ## Run it
 
 ```bash
-uv venv -p 3.12 && uv pip install hai-agents pydantic httpx
+uv venv -p 3.12 && uv pip install -r requirements.txt
 cloudflared tunnel --url http://localhost:8000     # the H cloud browser needs a public URL
 ```
 
 Create `.env`:
 
 ```
-HAI_API_KEY=...
+HAI_API_KEY=...                 # H Company Agents API
 HAI_REGION=EU
-ELEVENLABS_KEY=...          # optional, for the spoken alert
+ELEVENLABS_KEY=...              # voice alert, transcription and re-recording
+ADMIN_TOKEN=...                 # protects the dashboard buttons on a public URL
 PUBLIC_URL=https://<your-tunnel>.trycloudflare.com
 ```
 
@@ -42,12 +96,23 @@ PUBLIC_URL=https://<your-tunnel>.trycloudflare.com
 .venv/bin/python app.py
 ```
 
-Open http://localhost:8000.
+Open `http://localhost:8000/?key=<ADMIN_TOKEN>` once; the browser remembers it. The judges' release page is `/release`.
 
-## Files
+**Deploy:** the `Dockerfile` runs unchanged on any container host. The live demo runs on Render's free plan.
 
-- `app.py`: the sandbox app, help centre, release page, agent sweep and API, in one server using the Python standard library plus the `hai-agents` SDK
-- `dashboard.html`: the live dashboard
-- `articles.json`: the help centre (`articles.original.json` is the reset copy)
+## What's inside
 
-Built in a day at the H Company Computer Use Agents Hackathon, London, 28 November 2026.
+| Path | What it is |
+|---|---|
+| `app.py` | One server: the Brewbox sandbox, its help centre, the release page, the agent sweep (H `hai-agents` SDK), ElevenLabs calls and the API |
+| `dashboard.html` | The live dashboard |
+| `articles.json`, `guides.json` | The help centre and narrated guides (`*.original.json` are the reset copies) |
+| `evidence/` | Real-site findings, screenshots and the full log of what was and wasn't trusted |
+| `video/launch/` | The launch film: `film.html` renders every frame from code, plus the voice-over, score and render scripts |
+| `docs/` | Pitch script, submission text and the X post |
+
+## Built with
+
+- [H Company Agents API](https://hcompany.ai/agents-api): Holo computer-use agents in a cloud browser, with structured verdicts and live screenshots
+- [ElevenLabs](https://elevenlabs.io): Scribe speech-to-text, text-to-speech for re-recorded guides and alerts, and the film's voice and score
+- Built in a day at the H Company Computer Use Agents Hackathon, London, 28 November 2026
