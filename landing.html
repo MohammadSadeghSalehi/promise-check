@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Promise Check · Your help centre, tested</title>
-<meta name="description" content="Promise Check runs your help centre as a test suite: computer-use agents follow every help article after each release, draft fixes for stale ones and flag broken journeys.">
+<meta name="description" content="Promise Check runs your help centre as a test suite: computer-use agents follow each help article word for word on your live product, draft fixes for stale ones and flag broken journeys.">
 <meta property="og:title" content="Promise Check">
-<meta property="og:description" content="Your help centre is a test suite nobody runs. Promise Check runs it after every release.">
+<meta property="og:description" content="Your help centre is a test suite nobody runs. Promise Check runs it.">
 <meta property="og:image" content="/film-poster.jpg">
 <link rel="icon" href="/logo.svg">
 <script>document.documentElement.classList.add('js')</script>
@@ -14,9 +14,9 @@
 :root{--ink:#0B0A10;--surface:#14111D;--surface-2:#1A1626;--text:#F3F0FA;--mute:#B3ADC4;--faint:#7E7893;--line:rgba(255,255,255,.12);
   --lilac:#B8A6FF;--kept:#D4FF3A;--stale:#FFB020;--stale-text:#FFC14D;--broken:#FF5A3C;--spring:cubic-bezier(.32,.72,0,1);--out:cubic-bezier(.2,0,0,1);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
-html{background:var(--ink)}
-body{color:var(--text);font:100%/1.55 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
-  background:radial-gradient(70% 45% at 50% -8%,rgba(184,166,255,.22),transparent 65%),var(--ink)}
+html{background:radial-gradient(70% 45% at 50% -8%,rgba(184,166,255,.22),transparent 65%),var(--ink) no-repeat;background-color:var(--ink)}
+body{color:var(--text);font:100%/1.55 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+#field{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask:radial-gradient(80% 60% at 50% 0,#000,transparent 75%);mask:radial-gradient(80% 60% at 50% 0,#000,transparent 75%)}
 ::selection{background:rgba(184,166,255,.4);color:#fff}
 :focus-visible{outline:2px solid var(--lilac);outline-offset:3px;border-radius:8px}
 a{color:inherit}
@@ -99,6 +99,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:26px 0 40px;colo
 </style>
 </head>
 <body>
+<canvas id="field" aria-hidden="true"></canvas>
 <div class="wrap">
   <nav>
     <a class="brand" href="/"><img src="/logo.svg" alt=""><span class="bt">Promise <span>Check</span></span></a>
@@ -108,9 +109,9 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:26px 0 40px;colo
 
   <header class="hero">
     <h1>Your help centre is a test suite <span>nobody runs.</span></h1>
-    <p>After every release, computer-use agents follow each help article word for word on your product. Stale steps get a verified fix. Broken journeys get flagged before customers notice.</p>
+    <p>Computer-use agents follow each help article word for word on your live product. Out-of-date steps get a drafted fix. Broken journeys get flagged. A person approves both.</p>
     <div class="ctas"><a class="btn primary" href="/live">Try it live</a><a class="btn ghost" href="#film">Watch the 35-second film</a></div>
-    <div class="note">No sign-up. Ship a secret release and watch three agents find it.</div>
+    <div class="note">No sign-up. Rename a button in our sandbox shop and watch three agents catch it in about a minute.</div>
 
     <div class="concept" aria-hidden="true">
       <div class="card"><div class="lab">Help article says</div><div class="step">Account › Cancel subscription<i class="strk"></i></div></div>
@@ -131,7 +132,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:26px 0 40px;colo
     <h2>How it works.</h2>
     <p class="lead">A help article is prose for a person looking at a screen. No test script exists for it, so we hand it to an agent that reads the screen.</p>
     <div class="steps">
-      <div class="card"><div class="n">1</div><h3>A release ships</h3><p>Promise Check picks up every help article, plus narrated video guides transcribed by ElevenLabs.</p></div>
+      <div class="card"><div class="n">1</div><h3>A release ships</h3><p>Promise Check picks up the help articles, plus narrated video guides transcribed by ElevenLabs.</p></div>
       <div class="card"><div class="n">2</div><h3>Agents follow each step</h3><p>H Company agents follow the words literally on the live product, stop at the first mismatch, then look for the real route.</p></div>
       <div class="card"><div class="n">3</div><h3>A person decides</h3><p>Every article gets a verdict. Nothing is published or declared until someone clicks.</p>
         <div class="outcomes"><span class="oc k">Kept</span><span class="oc s">Stale → fix drafted</span><span class="oc b">Broken → incident proposed</span></div></div>
@@ -139,14 +140,14 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:26px 0 40px;colo
   </section>
 
   <section id="real" class="reveal">
-    <h2>Already finding drift on real help centres.</h2>
-    <p class="lead">Read-only checks of published articles. Each finding was verified by a person against the agent's screenshot. Fixes are drafts, never sent.</p>
+    <h2>Three real help centres, three renamed buttons.</h2>
+    <p class="lead">Small wording drifts, not outages. Read-only checks of published articles. Each finding was checked by a person against the agent's screenshot. Fixes are drafts, never sent.</p>
     <div class="finds" id="finds"></div>
   </section>
 
   <section class="reveal">
     <div class="stat"><div class="big"><b id="score">36</b><span> / <span id="total">36</span></span></div>
-      <p>verdicts correct across <b id="rel">12</b> secret releases in our sandbox, each scored automatically against a hidden answer key.</p></div>
+      <p>verdicts correct across <b id="rel">12</b> secret releases in our sandbox, each scored automatically against a hidden answer key (one automatic retry allowed per article).</p></div>
   </section>
 
   <div class="closer reveal">
@@ -167,9 +168,77 @@ fetch("/api/findings").then(r => r.json()).then(f => {
       <div class="row">Article says <s>${esc(x.says)}</s></div><div class="row">Agent's drafted fix <b>${esc(x.fix || x.shows)}</b></div>
       <div class="foot"><a href="${esc(x.article_url)}" target="_blank" rel="noopener">Published article</a> · checked ${esc(x.checked)}</div></div></article>`).join("");
 }).catch(() => {});
-fetch("/api/stats").then(r => r.json()).then(s => { if (s.total) { score.textContent = s.right; total.textContent = s.total; rel.textContent = s.releases; } }).catch(() => {});
+// A fresh host only knows its own few guest runs, so keep the recorded score until it has as many.
+fetch("/api/stats").then(r => r.json()).then(s => { if (s.releases >= 12) { score.textContent = s.right; total.textContent = s.total; rel.textContent = s.releases; } }).catch(() => {});
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .12});
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+// The field: a lattice of points (the product) that one lilac trace walks through (the agent following an article).
+(() => {
+  const cv = document.getElementById("field"), cx = cv.getContext && cv.getContext("2d");
+  if (!cx) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(hover: none)").matches;
+  const G = 56, R = 120; let W, H, pts = [], cols, rows, dpr, trace, runs = 0, flash = null, mx = -1e4, my = -1e4, sx = -1e4, sy = -1e4, last = 0, on = true;
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(W / G) + 1; rows = Math.ceil(H * .75 / G) + 1; pts = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++)
+      pts.push({x: i * G + (Math.random() - .5) * 12, y: j * G + (Math.random() - .5) * 12, ph: Math.random() * 6.28, sp: 6.28 / (12 + Math.random() * 8), b: 0});
+    trace = null;
+  }
+  const at = (i, j) => pts[j * cols + i];
+  function newTrace() {
+    let i = Math.floor(cols * (.15 + Math.random() * .7)), j = Math.floor(Math.random() * Math.min(rows, 4));
+    const path = [at(i, j)];
+    for (let k = 0; k < 14; k++) { Math.random() < .6 ? i += Math.random() < .5 ? -1 : 1 : j++; i = Math.max(0, Math.min(cols - 1, i)); j = Math.min(rows - 1, j); path.push(at(i, j)); }
+    trace = {path, d: 0}; runs++;
+  }
+  const pos = (p, t) => [p.x + Math.sin(t * p.sp + p.ph) * 3, p.y + Math.cos(t * p.sp * .8 + p.ph) * 3];
+  function frame(ts) {
+    if (!on) return;
+    if (!still) requestAnimationFrame(frame);
+    if (ts - last < 33 && !still) return;  // about 30 fps is plenty for a background
+    last = ts; const t = ts / 1000;
+    cx.clearRect(0, 0, W, H);
+    sx += (mx - sx) * .06; sy += (my - sy) * .06;
+    const hx = W / 2, hy = Math.min(H * .32, 300);
+    for (const p of pts) {
+      let [x, y] = pos(p, t); const dx = sx - x, dy = sy - y, d = Math.hypot(dx, dy);
+      let a = .2;
+      if (d < 160) { const k = 1 - d / 160; a += .3 * k; x += dx / (d || 1) * 4 * k; y += dy / (d || 1) * 4 * k; }
+      if (Math.abs(x - hx) < 340 && Math.abs(y - hy) < R) a *= .4;  // calm zone behind the headline
+      cx.fillStyle = `rgba(184,166,255,${a})`; cx.fillRect(x - 1, y - 1, 2, 2);
+    }
+    if (still) return;
+    if (!trace) newTrace();
+    trace.d += 40 / 30;
+    const seg = [];
+    for (let k = 0; k < trace.path.length - 1; k++) { const [x1, y1] = pos(trace.path[k], t), [x2, y2] = pos(trace.path[k + 1], t); seg.push([x1, y1, x2, y2, Math.hypot(x2 - x1, y2 - y1)]); }
+    const total = seg.reduce((s, q) => s + q[4], 0); let acc = 0;
+    cx.lineWidth = 1.6; cx.lineCap = "round";
+    for (const [x1, y1, x2, y2, L] of seg) {
+      const a0 = acc, a1 = acc + L; acc = a1;
+      if (a0 > trace.d || a1 < trace.d - 240) continue;
+      const s0 = Math.max(a0, trace.d - 240), s1 = Math.min(a1, trace.d), f0 = (s0 - a0) / L, f1 = (s1 - a0) / L;
+      const g = cx.createLinearGradient(x1 + (x2 - x1) * f0, y1 + (y2 - y1) * f0, x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1);
+      g.addColorStop(0, `rgba(184,166,255,${.55 * (1 - (trace.d - s0) / 240)})`); g.addColorStop(1, `rgba(184,166,255,${.55 * (1 - (trace.d - s1) / 240)})`);
+      cx.strokeStyle = g; cx.beginPath(); cx.moveTo(x1 + (x2 - x1) * f0, y1 + (y2 - y1) * f0); cx.lineTo(x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1); cx.stroke();
+    }
+    if (trace.d > total + 240) { if (runs % 3 === 0) { const e = trace.path.at(-1); flash = {p: e, t0: t}; } trace = null; }
+    if (flash) {
+      const k = 1 - (t - flash.t0) / 2;
+      if (k <= 0) flash = null;
+      else { const [x, y] = pos(flash.p, t); cx.fillStyle = `rgba(212,255,58,${.5 * k})`; cx.beginPath(); cx.arc(x, y, 2.5, 0, 6.28); cx.fill(); }
+    }
+  }
+  const go = v => { if (v === on) return; on = v; if (on) requestAnimationFrame(frame); };
+  size(); addEventListener("resize", () => { size(); if (still) frame(0); });
+  if (!touch && !still) addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; }, {passive: true});
+  document.addEventListener("visibilitychange", () => go(!document.hidden));
+  new IntersectionObserver(([e]) => go(e.isIntersecting && !document.hidden)).observe(document.querySelector(".hero"));
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>

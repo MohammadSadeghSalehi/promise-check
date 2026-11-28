@@ -4,7 +4,7 @@
 
 <h1 align="center">Promise Check</h1>
 
-<p align="center"><b>Your help centre is a test suite nobody runs. Promise Check runs it after every release.</b></p>
+<p align="center"><b>Your help centre is a test suite nobody runs. Promise Check runs it.</b></p>
 
 <p align="center">
   <a href="https://promise-check.onrender.com"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-promise--check.onrender.com-B8A6FF?style=flat-square"></a>
@@ -24,7 +24,7 @@ Promise Check hands each help article to an [H Company](https://hcompany.ai) com
 | Verdict | What happens next |
 |---|---|
 | 🟢 **Promise kept** | Nothing to do. |
-| 🟠 **Article is stale** (a button was renamed or moved) | The agent finds the new route, completes it, and drafts a verified correction. A person approves it, the help centre updates, and a re-check proves it. |
+| 🟠 **Article is stale** (a button was renamed or moved) | The agent finds the new route, completes it, and drafts a correction. A person approves it, the help centre updates, and a re-check proves it. |
 | 🔴 **Journey is broken** (the goal can't be reached) | It proposes an incident with the failing step, a screenshot and the agent's replay. A person declares it, and an ElevenLabs voice alert plays. |
 | ⚪ **Blocked** (captcha or access denied) | No verdict. The agent never tries to get past bot checks. |
 
@@ -39,7 +39,7 @@ flowchart LR
     S --> L[Literal pass<br/>H agent follows each step word for word]
     L -->|every step matches| K[Promise kept]
     L -->|first mismatch| E[Explore pass<br/>find the goal by any route]
-    E -->|goal reached| F[Draft verified fix<br/>person approves → re-check]
+    E -->|goal reached| F[Draft fix<br/>person approves → re-check]
     E -->|goal unreachable| I[Propose incident<br/>person declares → voice alert]
 ```
 
