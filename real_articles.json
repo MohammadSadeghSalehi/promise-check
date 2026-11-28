@@ -1,30 +1,42 @@
 {
-  "sainsburys-store-locator-2023": {
-    "title": "Sainsbury's: Store locations, facilities and services (archived 2023-03-24)",
-    "company": "Sainsbury's",
-    "article_url": "https://web.archive.org/web/20230324140658/https://help.sainsburys.co.uk/help/terms-and-conditions/store-locator-general",
-    "start_url": "https://stores.sainsburys.co.uk/",
-    "goal": "open a Sainsbury's store's details (address, opening times) from the store locator and apply one filter, without checking stock or buying",
+  "hb-stock": {
+    "title": "Holland & Barrett: How do I check stock in store?",
+    "company": "Holland & Barrett",
+    "article_url": "https://help.hollandandbarrett.com/hc/en-gb/articles/19915780888722-How-do-I-check-stock-in-store",
+    "start_url": "https://www.hollandandbarrett.com/",
+    "goal": "See whether a product is in stock at nearby stores, stopping at the results without buying, reserving or signing in",
     "steps": [
-      "To view store details, click on the name of the store. Basic store details like address, opening times and contact details will appear. Click on \"More information\" to view further store information.",
-      "You can narrow down your search result even more by using the filters. Once you've performed a search, a filter button will appear with different filter options. These options are split into different categories. Simply open each category and select the filter you wish. All applied filters will be displayed at the top. You can click on the cross to remove these filters.",
-      "On the map, there is a tick box near the bottom which allows you to search the map as you move along. You can move around the map by clicking and dragging the mouse in any direction you wish. Each time you move, Store Locator will search that area again with your applied filters.",
-      "If you'd like to check stock in your local store, you can find our Stock Checker here."
+      "Find the item online",
+      "Click on \u2018Store availability\u2019",
+      "Enter your postcode, town or city",
+      "You\u2019ll see nearby stores and whether the item is in stock"
     ]
   },
-  "natex-journey-planner": {
-    "title": "National Express: How do I use the journey planner?",
-    "company": "National Express",
-    "article_url": "https://faq.nationalexpress.com/s/article/How-do-I-use-the-journey-planner-1581438958098",
-    "start_url": "https://www.nationalexpress.com/en",
-    "goal": "search coach journeys from London to Bristol for next week and reach the results page, without buying",
+  "uniqlo-instore": {
+    "title": "UNIQLO: How can I know if an item is available in store?",
+    "company": "UNIQLO",
+    "article_url": "https://faq-uk.uniqlo.com/articles/en_US/FAQ/How-can-I-know-if-an-item-is-available-in-store",
+    "start_url": "https://www.uniqlo.com/uk/en/",
+    "goal": "See in-store stock for a colour and size, including store details, without reserving it, stopping at the results without buying, reserving or signing in",
     "steps": [
-      "The journey planner can be found on our homepage",
-      "Select where you would like to travel from and to",
-      "Choose the date of your outward journey by clicking on the calendar symbol",
-      "Select whether you need a one way or return ticket",
-      "Choose how many passengers are travelling. If you have a Coachcard, tick the box and enter the details",
-      "Click 'Find My Journey' to continue"
+      "Select the colour and size you want to check, then click \"Find in store\".",
+      "Click \"Search\" to see stock availability across all branches.",
+      "Alternatively, you can enter a city or specific store name to narrow down your search.",
+      "After clicking \"Search\", you will see the stock status for your selected item.",
+      "You can filter results by ticking \"Show only in-store stock\" to see branches with available items,",
+      "Need the store address or opening hours? Just click \"Store details\" for more information."
+    ]
+  },
+  "skyscanner-oneway": {
+    "title": "Skyscanner: How do I search for one-way flights?",
+    "company": "Skyscanner",
+    "article_url": "https://help.skyscanner.net/hc/en-gb/articles/115000001909-How-do-I-search-for-one-way-flights",
+    "start_url": "https://www.skyscanner.net/",
+    "goal": "Switch the public flight search to a one-way date, before booking, stopping at the results without buying, reserving or signing in",
+    "steps": [
+      "On the desktop website, click on the date in the depart field.",
+      "Click on this drop-down field and then choose the One way option.",
+      "On the mobile website, select the Choose dates field."
     ]
   }
 }
