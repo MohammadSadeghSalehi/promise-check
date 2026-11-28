@@ -20,13 +20,13 @@ Amber: "Step 2 says click Cancel subscription, and it isn't there." The agent fo
 
 Red: "Customers cannot pause." The words are fine; the feature fails. It proposes an incident with the screenshot and the replay. *(Voice alert plays.)* Customer tickets so far: zero.
 
-## 1:30 Video guides too (one sentence, only if time allows)
+## 1:30 Narrated guides too (one sentence, only if time allows)
 
-Video guides go stale as well. ElevenLabs transcribes the narration, the agent checks it the same way, and when you approve the fix ElevenLabs records a new voice-over.
+Narrated guides go stale as well. ElevenLabs transcribes the narration, the agent checks it the same way, and when you approve the fix ElevenLabs records a new voice-over.
 
 ## 1:40 Real sites
 
-We also ran it read-only on five live help articles from UK companies. One was fully correct. Three, including Next on Zendesk and National Express, tell you to press a button that now says something else. Once the agent was wrong, and a person caught it. When a site blocks bots, it reports blocked, not broken.
+We also ran it read-only on five live help articles from UK companies. One was fully correct. Three, at Next on Zendesk, National Express and SNCF Connect, tell you to press a button that now says something else. Once the agent was wrong, and a person caught it. When a site blocks bots, it reports blocked, not broken.
 
 ## 2:10 Close
 
