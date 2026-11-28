@@ -77,6 +77,10 @@ We also ran it read-only on published articles from real companies: no sign-in, 
 
 These are small wording drifts, not outages. National Rail and Deutsche Bahn articles checked out as correct. Where the agent got a verdict wrong, or a site blocked it, that's recorded too: see [evidence/FINDINGS.md](evidence/FINDINGS.md).
 
+## Where it goes
+
+**Continuous testing for customer instructions:** automatic, agentic, multimodal QA for docs and user guides. Every deploy already runs unit tests. Next, Promise Check runs the customer's instructions too: a deploy webhook sweeps help articles, video guides, support-line scripts and chatbot answers, in every language, against staging. A broken promise fails the build like a failing test, fixes land as Zendesk drafts, and incidents open in incident.io for one click. Login-protected journeys run through H's saved browser profiles.
+
 ## Run it
 
 ```bash

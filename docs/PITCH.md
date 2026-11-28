@@ -42,13 +42,15 @@ Spoken guides work the same way: ElevenLabs transcribes them, and re-records the
 
 **If a card is still running:** "Two are in; the third is retrying." Talk through the two that are in, then come back to it.
 
-## 2:20 Close (25 s)
+## 2:15 Close and vision (35 s)
 
 Across 12 secret releases it got 36 of 36 verdicts right, scored automatically against a hidden answer key. *(Use the live number.)*
 
+Here is where it goes: continuous testing for customer instructions. Every company with a help centre and a release cycle pays for stale docs in support tickets. Today the check is a person clicking through articles by hand. Help articles are prose with no selectors, so only an agent that uses the product can test them. Next, it runs on every deploy.
+
 Your help centre is already your test suite. Promise Check runs it. The link is live: ship a release yourself tonight.
 
-*(Spare 15 s for a slow run or a fumbled QR scan.)*
+*(Spare 10 s for a slow run or a fumbled QR scan.)*
 
 ---
 
@@ -78,8 +80,11 @@ On real sites the agent is told never to sign in, buy, submit personal data or c
 **"Isn't this just regression testing?"**
 Regression tests cover the flows engineers chose to script. Help articles describe the flows customers actually use, in their own words, and support teams add new ones every week. Promise Check turns that material into coverage without anyone writing a test.
 
+**"Isn't this just a feature for Zendesk?"**
+Zendesk stores the article but can't see your product. The truth sits between the help centre, the release pipeline and the incident tool, and the buyer is whoever owns the release, so this sits beside CI, not inside one vendor's help desk.
+
 **"Where do the sponsors fit?"**
 H Company's agents do the checking. ElevenLabs transcribes spoken guides, re-records fixes and voices the alert. Next's help centre, where we found drift, runs on Zendesk; a Zendesk app that writes corrections back as drafts and an incident.io integration that opens the incident are the next steps. Today we propose; a person declares.
 
 **"What's next?"**
-A deploy webhook so it runs automatically after every release, Zendesk and incident.io integrations, and login-protected journeys through saved profiles.
+CI for customer-facing promises. A deploy webhook runs the sweep on staging and a broken promise fails the build. It covers every format (articles, video, audio, chatbot answers) in every language, writes fixes back as Zendesk drafts and opens incidents in incident.io. Login-protected journeys come through H's saved browser profiles. Every company with a help centre and a release cycle is a customer, and support tickets caused by stale docs are the cost it removes.

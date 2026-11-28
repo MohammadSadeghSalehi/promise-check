@@ -150,6 +150,16 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:26px 0 40px;colo
       <p>verdicts correct across <b id="rel">12</b> secret releases in our sandbox, each scored automatically against a hidden answer key (one automatic retry allowed per article).</p></div>
   </section>
 
+  <section id="next" class="reveal">
+    <h2>Where it goes: continuous testing for customer instructions.</h2>
+    <p class="lead"><b>Automatic, agentic, multimodal QA for docs and user guides.</b> Every deploy already runs unit tests. Next it runs the customer's instructions too: help articles, video guides, support-line scripts and chatbot answers, in every language a company publishes, checked against the build before it ships.</p>
+    <div class="steps">
+      <div class="card"><div class="n">1</div><h3>A step in your pipeline</h3><p>A deploy webhook runs the sweep on staging. A broken promise fails the build, like a failing test.</p></div>
+      <div class="card"><div class="n">2</div><h3>Every format, every locale</h3><p>Text, video and audio guides, in every language, through one agent. ElevenLabs re-records the fixes.</p></div>
+      <div class="card"><div class="n">3</div><h3>Fixes land where teams work</h3><p>Corrections arrive as Zendesk drafts and incidents open in incident.io, waiting for one click.</p></div>
+    </div>
+  </section>
+
   <div class="closer reveal">
     <h2>Try it yourself.</h2>
     <p class="lead" style="margin:12px auto 0">Rename a button, move a page or ship a bug. Three agents will find out which help articles no longer tell the truth.</p>

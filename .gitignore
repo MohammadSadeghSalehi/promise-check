@@ -29,3 +29,8 @@ video/launch/music_test.mp3
 video/launch/render.js
 video/launch/mix.py
 .DS_Store
+video/demo/frames/
+video/demo/chk/
+video/demo/list.txt
+video/demo/frames.json
+video/demo/rec.log
