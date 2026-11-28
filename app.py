@@ -53,6 +53,7 @@ EXPECTED = {
     "how-to-pause": ("break_pause", "broken"),
 }
 sweep = {"id": None, "started": None, "articles": {}}  # slug -> live card state
+guests = {"paused": False}  # presenter can pause guest runs on this server, e.g. during the on-stage demo
 
 
 def load_articles():
@@ -371,7 +372,7 @@ def help_route(path):
 
 PHONE_STYLE = """<meta name=viewport content="width=device-width,initial-scale=1"><style>
 :root{--ink:#0B0A10;--text:#F3F0FA;--mute:#9C96AE;--lilac:#B8A6FF;--line:rgba(255,255,255,.08)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;overflow-x:hidden;background:radial-gradient(120% 60% at 50% 0%,#221a3d 0%,var(--ink) 60%);color:var(--text);font:100%/1.5 system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html{background:#0B0A10}body{margin:0 auto;max-width:560px;min-height:100vh;padding:28px 16px;overflow-x:hidden;background:radial-gradient(120% 60% at 50% 0%,#221a3d 0%,var(--ink) 60%);color:var(--text);font:100%/1.5 system-ui,-apple-system,sans-serif}
 h2{font-size:1.75rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 .4rem}p{color:var(--mute);margin:0 0 1.2rem}
 label{overflow-wrap:anywhere;display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;transition:transform 100ms ease-out}
 label:active,button:active{transform:scale(.97)}input{width:22px;height:22px;accent-color:var(--lilac);flex:none;margin-top:2px}
@@ -421,7 +422,7 @@ class Handler(BaseHTTPRequestHandler):
                 hide = busy()
                 view = {**sweep, "release": {k: False for k in release}} if hide else sweep
                 return self.send(json.dumps({"release": {k: False for k in release} if hide else release, "sweep": view, "runs": load_runs()[-12:],
-                                             "articles": arts, "has_real": REAL_ARTICLES.exists()}), "application/json")
+                                             "articles": arts, "has_real": REAL_ARTICLES.exists(), "guests_paused": guests["paused"]}), "application/json")
         if u.path == "/shot":
             src = q.get("src", [""])[0]
             host = urllib.parse.urlparse(src).hostname or ""
@@ -473,6 +474,14 @@ class Handler(BaseHTTPRequestHandler):
                    (u.path in ("/api/approve", "/api/reject", "/api/confirm", "/api/dismiss", "/api/recheck") and sweep.get("set", "demo") == "demo")
         if u.path.startswith("/api/") and not guest_ok and not self.is_presenter():
             return self.send('{"error":"presenter only"}', "application/json", 403)
+        # Guest runs share the presenter's H agent quota, so the presenter can pause them while presenting.
+        if guests["paused"] and not self.is_presenter() and (u.path == "/release" or (u.path == "/api/sweep" and guest_ok)):
+            msg = "A live demo is running on stage. Try again in a few minutes."
+            return self.send(RELEASE_DONE.replace("__MSG__", msg) if u.path == "/release" else json.dumps({"error": msg}),
+                             "text/html; charset=utf-8" if u.path == "/release" else "application/json", 423)
+        if u.path == "/api/guests":
+            guests["paused"] = not guests["paused"]
+            return self.send(json.dumps(guests), "application/json")
         if u.path in ("/release", "/api/sweep", "/api/reset") and busy():
             # Changing the app under running agents would corrupt their verdicts.
             msg = "Agents are mid-run. Try again in a minute."

@@ -47,13 +47,15 @@ The **literal pass** stops at the first mismatch, even if a similar button exist
 
 A help article is prose written for a person looking at a screen. There's no selector for "click Cancel subscription" and no test script behind it, which is why this needs an agent that reads the screen.
 
-<p align="center"><img src="docs/agents-running.jpg" width="820" alt="Three H agents mid-run, each following one help article on the live sandbox app with a step tracker and a live browser view"></p>
+<p align="center"><img src="docs/agents-running.jpg" width="820" alt="Three H agents mid-run: each browser view shows a cursor at the exact spot the agent last clicked, labelled with the element it chose"></p>
 
 ## The demo
 
 **Brewbox** is a sandbox coffee-subscription app with its own help centre. A judge scans a QR code and secretly ships a release from their phone: rename the Cancel button, move the address form, or ship a bug in Pause. Three agents then check the three articles in parallel. The answer key stays hidden until the verdicts land, and every sweep is scored against it.
 
-**Sandbox record:** 30 of 30 verdicts correct across 10 secret releases.
+**Sandbox record:** 36 of 36 verdicts correct across 12 secret releases, scored automatically against each release's hidden answer key (one automatic retry allowed per article).
+
+**Try it yourself:** open the [live demo](https://promise-check.onrender.com), press **Ship a release**, tick any changes, then watch three agents work and press **Approve** or **Declare** yourself. No login.
 
 <p align="center"><img src="docs/dashboard.jpg" width="820" alt="Promise Check dashboard with verdict bands, the hidden-then-revealed answer key, and the published versus fixed steps"></p>
 

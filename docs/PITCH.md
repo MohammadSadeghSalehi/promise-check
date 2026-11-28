@@ -1,6 +1,6 @@
 # Promise Check: pitch script (2:30)
 
-Stage setup: dashboard open at `localhost:8000`, sound on, QR code on screen, and a recorded run one click away in case the phone or the tunnel fails. The release goes in at 0:00, and everything you say up to about 1:30 is spoken while the agents work.
+Stage setup: dashboard open at `localhost:8000`, sound on, guest runs paused on Render (press Pause guest runs on the Render dashboard at 17:00, resume after), QR code on screen, and a recorded run one click away in case the phone or the tunnel fails. The release goes in at 0:00, and everything you say up to about 1:30 is spoken while the agents work.
 
 ## 0:00 Start the release before anything else
 
@@ -12,7 +12,7 @@ Before I say anything else, could one of you scan this code and secretly break o
 
 Every help article is a promise: "Go to Account, click Cancel subscription." Then a release moves the button and nobody updates the article. Your help centre already describes every journey your customers take, step by step. Nobody tests it after a release. We do.
 
-Those are three H agents, each reading one help article and following it word for word on the live product. You can see what each one is looking at and what it's thinking. There's no script and no selector, because a help article is written for a person looking at a screen, and that's how the agent reads it.
+Those are three H agents, each reading one help article and following it word for word on the live product. That cursor is not an animation. It sits where the agent last clicked, labelled with the element it chose, straight from H's action stream. There's no script and no selector, because a help article is written for a person looking at a screen, and that's how the agent reads it.
 
 ## 0:55 Amber and red (narrate whichever appear)
 
@@ -26,11 +26,11 @@ The same instructions are also spoken: in video tutorials, and in the recorded a
 
 ## 1:40 Real sites
 
-We also ran it read-only on public help articles from UK and European companies. National Rail and Deutsche Bahn were spot on. At Next on Zendesk, National Express and SNCF Connect, the article tells you to press a button that now says something else. When the agent got a verdict wrong, a person caught it in review, and when a site blocks bots it says blocked, not broken.
+We also ran it read-only on public help articles from UK and European companies. National Rail and Deutsche Bahn were spot on. At Next on Zendesk, National Express and SNCF Connect, the article tells you to press a button that now says something else. They're on the dashboard in the same form as the sandbox: the published step and the agent's drafted fix, marked draft and not sent. When the agent got a verdict wrong, a person caught it in review, and when a site blocks bots it says blocked, not broken.
 
 ## 2:10 Close
 
-Across [7] sandbox sweeps it got [21 of 21] verdicts right, on releases it hadn't seen. *(Update both numbers from the run history after the last rehearsal, misses included.)* Nothing is published and no incident is declared until a person clicks. Your help centre is already your test suite. Promise Check runs it.
+Across 12 secret releases it got 36 of 36 verdicts right, scored automatically against a hidden answer key. *(Read the live number off the Reliability panel after the last rehearsal, misses included.)* The link is live: ship a release yourself tonight. Nothing is published and no incident is declared until a person clicks. Your help centre is already your test suite. Promise Check runs it.
 
 ---
 
@@ -46,7 +46,7 @@ In the sandbox, yes, and the judge picked which. That's why we also ran it on re
 Small. Each is a button that changed its name; Next's article even has "Store Stock Checker" as a heading, so a careful reader would get there. They show that drift happens on real help centres, and that the agent finds it in about two minutes per article.
 
 **"How do you avoid false alarms?"**
-A session that errors or returns an inconsistent answer is retried once, and bot walls come back as "blocked". On real sites a person reads every verdict before it goes anywhere. On National Rail the agent once called the journey planner broken because the results had opened in a new tab. We caught it in review and told the agent to check every tab.
+A session that errors or returns an inconsistent answer is retried once, and bot walls come back as "blocked". On real sites a person reads every verdict before it goes anywhere; in the sandbox every verdict is scored against the answer key. The 36 of 36 includes that one automatic retry. On National Rail the agent once called the journey planner broken because the results had opened in a new tab. We caught it in review and told the agent to check every tab.
 
 **"What about pages behind a login?"**
 H's Agents API has saved browser profiles and credential vaults, so a staging account would work. We haven't built that yet; today we kept to public pages.

@@ -223,7 +223,7 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
 @media (prefers-reduced-transparency:reduce){header{backdrop-filter:none;background:#0E0C16}}
 </style>
 </head>
-<body>
+<body class="guest">
 <header>
   <div class="brand"><img src="/logo.svg" alt="">
     <div><h1>Promise <span>Check</span></h1><p>Your help centre is a test suite nobody runs. We run it after every release.</p></div></div>
@@ -235,10 +235,11 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
       <button id="real" class="po" hidden onclick="post('/api/sweep','set=real',this)">Real sites</button>
       <button class="po" onclick="post('/api/sweep','set=voice',this)">Voice &amp; video</button>
     </div>
-    <a class="shipbtn small" id="guestship" href="/release" target="_blank" rel="noopener" hidden>Ship a release</a>
-    <span class="guestnote" id="guestnote" hidden>Guest view: you can ship a release and approve fixes</span>
+    <a class="shipbtn small po-hide" id="guestship" href="/release" target="_blank" rel="noopener">Ship a release</a>
+    <span class="guestnote" id="guestnote">Guest view: you can ship a release and approve fixes</span>
     <div class="ghost controls">
       <button id="sound" onclick="toggleSound()">Turn on alert sound</button>
+      <button class="po" id="gp" onclick="post('/api/guests','',this)">Pause guest runs</button>
       <button class="po" onclick="post('/api/reset','',this)">Reset</button>
     </div>
   </div>
@@ -291,6 +292,7 @@ async function post(url, body, btn){
   const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded", "X-Admin-Token": KEY}, body: body || ""}).catch(() => null);
   if (!r) notice = "Can't reach the server. Check the connection.";
   else if (r.status === 409) notice = "Agents are mid-run. Try again when they finish.";
+  else if (r.status === 423) notice = "A live demo is running on stage. Try again in a few minutes.";
   else if (r.status === 403) notice = "That control is for the presenter during the live demo.";
   else if (!r.ok) notice = "That didn't work (" + r.status + ").";
   else notice = "";
@@ -423,7 +425,7 @@ async function loadFindings(){
     <a class="pic" href="/evidence/${esc(x.full || x.shot)}" target="_blank" rel="noopener" title="Open the agent's full screenshot"><img src="/evidence/${esc(x.shot)}" alt="${esc(x.company)}: the button as the agent saw it on the live site" loading="lazy"></a>
     <div class="body"><div class="co">${esc(x.company)}<small>${esc(x.platform)}</small></div>
     <div class="fv"><div class="fv-v">This article is out of date.</div><div class="fv-w">The live button now says <b>${esc(x.shows)}</b>.</div></div>
-    <div class="fd"><div><span class="k">Published · step ${esc(x.step)}</span><s>${esc(x.says)}</s></div><div><span class="k">Agent's verified fix</span><b class="fx">${esc(x.fix)}</b></div></div>
+    <div class="fd"><div><span class="k">Published · step ${esc(x.step)}</span><s>${esc(x.says)}</s></div><div><span class="k">Agent's drafted fix</span><b class="fx">${esc(x.fix)}</b></div></div>
     <div class="foot"><a href="${esc(x.article_url)}" target="_blank" rel="noopener">${esc(x.article)}</a> · checked ${esc(x.checked)} · draft fix, not sent to ${esc(x.company)}</div></div></article>`).join("");
   document.getElementById("kept-line").textContent = kept.length ? `Also checked: ${kept.map(x => x.company).join(" and ")}, where every step still matched.` : "";
   document.getElementById("realsec").hidden = !stale.length;
@@ -436,6 +438,8 @@ async function tick(){
   const REAL = s.sweep.set === "real", VOICE = s.sweep.set === "voice", arts = s.sweep.articles || {}, cards = document.getElementById("cards");
   const list = Object.values(arts), running = list.some(c => c.status === "queued" || c.status === "running");
   document.getElementById("real").hidden = !s.has_real;
+  document.getElementById("gp").textContent = s.guests_paused ? "Resume guest runs" : "Pause guest runs";
+  if (s.guests_paused && document.body.classList.contains("guest") && !notice) notice = "A live demo is running on stage. You can watch; new runs resume shortly.";
   document.getElementById("miniqr").hidden = !list.length;
 
   // Story strip: the whole state in one sentence; the secret release stays hidden until verdicts land.
