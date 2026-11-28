@@ -107,6 +107,7 @@ def run_once(sweep_id, slug, art, attempt):
     card = sweep["articles"][slug]
     with lock:
         card.update(status="running", attempt=attempt, error=None, shot=None, thoughts=[], steps_taken=0)
+        card.setdefault("t0", time.time())  # kept across the retry, so the time shown is the customer-facing total
     try:
         handle = client.start_session(
             agent="h/web-surfer-flash",
@@ -145,7 +146,7 @@ def run_once(sweep_id, slug, art, attempt):
                 card.update(status="error", error="agent reached the goal but returned no corrected steps")
             else:
                 outcome = "kept" if v.promise_kept else ("stale" if v.goal_achieved else "broken")
-                card.update(status="done", outcome=outcome, verdict=v.model_dump(), secs=round(time.time() - sweep["started"]))
+                card.update(status="done", outcome=outcome, verdict=v.model_dump(), secs=round(time.time() - card["t0"]))
     except Exception as e:  # a dead session must not take the sweep down
         with lock:
             card.update(status="error", error=f"{type(e).__name__}: {e}"[:300])
