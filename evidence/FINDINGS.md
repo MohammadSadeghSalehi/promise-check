@@ -35,6 +35,7 @@ On real sites, the agent's raw verdict needs a human read before it's quoted. Th
 - **Article:** https://faq.nationalexpress.com/s/article/How-do-I-use-the-journey-planner-1581438958098. Its last step says: "Click 'Find My Journey' to continue". This page only renders with JavaScript; the wording was read by H's research agent (`h/deep-search-pro`) in a real browser. A plain fetch couldn't load it.
 - **Live site:** the homepage journey planner's button reads **"Search"**. See `natex_10.png`. The search itself worked and reached the results page.
 - **Agent's suggested correction (draft only):** "Click 'Search' to continue".
+- **Time:** 100 seconds for the whole article.
 - **Agent replay:** https://platform.hcompany.ai/agents/sessions/dc7c49f1-f327-4d82-8b89-28fc39444868
 
 ## Sainsbury's: "Store locations, facilities and services" (the version archived on 24 March 2023)
