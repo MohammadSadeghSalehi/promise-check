@@ -2,6 +2,13 @@
   "cancel-voice-guide": {
     "title": "Video guide: How to cancel",
     "goal": "cancel the Brewbox subscription",
-    "audio": "assets/guides/how-to-cancel.mp4"
+    "audio": "assets/guides/how-to-cancel.mp4",
+    "voice": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "support-line-address": {
+    "title": "Support line answer: How to change your address",
+    "goal": "change the delivery postcode to E1 6AN",
+    "audio": "assets/guides/support-line-address.mp3",
+    "voice": "Xb7hH8MSUJpSbSDYk0k2"
   }
 }

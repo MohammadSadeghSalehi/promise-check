@@ -89,7 +89,7 @@ table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.6rem}td,t
   <div class="actions">
     <button class="primary" onclick="post('/api/sweep')">Run sweep</button>
     <button id="real" hidden onclick="post('/api/sweep','set=real')">Check real sites</button>
-    <button onclick="post('/api/sweep','set=voice')">Check voice guide</button>
+    <button onclick="post('/api/sweep','set=voice')">Check voice &amp; video</button>
     <button onclick="post('/api/reset')">Reset</button>
     <button id="sound" onclick="enableSound()">Sound off</button>
   </div>
@@ -124,7 +124,7 @@ function card(slug, c, art){
   const state = c.status === "done" ? c.outcome : c.status, v = c.verdict || {};
   const guide = f => `/guides/${esc(String(f).split("/").pop())}`;
   const player = f => String(f).endsWith(".mp4") ? `<video controls preload="none" src="${guide(f)}" style="width:100%;max-height:220px;border-radius:12px;background:#000"></video>` : `<audio controls preload="none" src="${guide(f)}" style="width:100%"></audio>`;
-  const audio = c.audio ? `<div class="box"><h4>${String(c.audio).endsWith(".mp4") ? "Video" : "Narrated"} guide · transcribed by ElevenLabs Scribe</h4>${player(c.audio)}</div>` : "";
+  const audio = c.audio ? `<div class="box"><h4>${String(c.audio).endsWith(".mp4") ? "Video guide" : (String(c.audio).includes("support-line") ? "Support-line answer" : "Narrated guide")} · transcribed by ElevenLabs Scribe</h4>${player(c.audio)}</div>` : "";
   const reRecorded = c.new_audio ? `<div class="box"><h4>Voice-over re-recorded by ElevenLabs</h4><audio controls preload="none" src="${guide(c.new_audio)}" style="width:100%"></audio></div>` : "";
   const source = audio + (c.company ? `<div class="thoughts" style="min-height:0">${esc(c.company)} · <a href="${esc(c.article_url)}" target="_blank" rel="noopener">published article</a> · checked read-only</div>` : "");
   const shot = c.shot ? `<img class="shot" src="/shot?src=${encodeURIComponent(c.shot)}" alt="What the agent sees">` : `<div class="shot"></div>`;

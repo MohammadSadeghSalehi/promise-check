@@ -80,7 +80,7 @@ THIS IS A REAL COMPANY'S PUBLIC WEBSITE. Never sign in, create an account, buy, 
 
 
 TRANSCRIPT_NOTE = """
-These steps are an ElevenLabs speech-to-text transcript of a narrated video or audio guide. Ignore capitalisation, punctuation and filler words such as greetings; match the words the narrator says against the screen.
+These steps are an ElevenLabs speech-to-text transcript of a narrated video guide, audio guide or support-line answer. Ignore capitalisation, punctuation and filler words such as greetings; match the words the narrator says against the screen.
 """
 
 
@@ -248,10 +248,10 @@ def transcribe(path):
     return [s.strip() + "." for s in text.replace("?", ".").replace("!", ".").split(".") if s.strip()]
 
 
-def record_guide(steps, out_path):
+def record_guide(steps, out_path, voice=None):
     """ElevenLabs TTS: re-record the narrated guide from approved corrected steps."""
     script = " ".join(steps)  # the agent's corrected steps already keep the narrator's own opening
-    voice = os.getenv("ELEVENLABS_VOICE", "JBFqnCBsd6RMkjVDRZzb")
+    voice = voice or os.getenv("ELEVENLABS_VOICE", "JBFqnCBsd6RMkjVDRZzb")  # keep each guide's own narrator
     r = httpx.post(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}", headers={"xi-api-key": eleven_key()},
                    json={"text": script, "model_id": "eleven_turbo_v2_5"}, timeout=60)
     r.raise_for_status()
@@ -499,7 +499,7 @@ class Handler(BaseHTTPRequestHandler):
                 guides = json.loads(GUIDES.read_text())
                 new_audio = f"assets/guides/{slug}.v{int(time.time())}.mp3"
                 try:
-                    record_guide(steps, new_audio)
+                    record_guide(steps, new_audio, guides[slug].get("voice"))
                 except httpx.HTTPError as e:
                     return self.send(json.dumps({"error": f"ElevenLabs failed: {e}"}), "application/json", 502)
                 guides[slug]["audio"] = new_audio  # the next check re-transcribes this new recording
