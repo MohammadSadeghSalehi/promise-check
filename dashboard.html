@@ -171,7 +171,7 @@ video{max-height:220px;background:#000}
 .loop small{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:650;margin-bottom:.35rem}
 .loop .ln{position:relative;display:inline-block}.loop .strk{position:absolute;left:0;top:55%;height:3px;border-radius:2px;background:var(--broken);width:0;animation:strk 8s var(--draw) infinite}
 .loop .arr{width:40px;color:var(--mute);flex:none}
-.loop .flip{position:relative;display:inline-block;min-width:12.5ch;height:1.6em}
+.loop .flip{position:relative;display:inline-block;min-width:12.5em;height:1.6em}
 .loop .flip span{position:absolute;left:0;top:0;padding:.15rem .6rem;border-radius:9px;color:#fff;background:#7A4B2A;white-space:nowrap}
 .loop .f1{animation:f1 8s var(--spring) infinite}.loop .f2{opacity:0;animation:f2 8s var(--spring) infinite;outline:2px solid var(--kept);outline-offset:2px}
 .loop .verdict-mini{position:absolute;left:0;bottom:0;font-size:.85rem;font-weight:650;color:var(--stale-text);opacity:0;animation:vm 8s var(--out) infinite}
@@ -266,7 +266,7 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
 <section id="realsec" hidden>
   <div class="panel">
     <h2>Found on real help centres</h2>
-    <p class="sub">Read-only checks of published articles, verified by a person against the agent's screenshot.</p>
+    <p class="sub">Read-only checks of published articles, checked by a person against the agent's screenshot.</p>
     <div class="finds" id="finds"></div>
     <p class="sub" id="kept-line" style="margin:1rem 0 0"></p>
   </div>
@@ -340,7 +340,7 @@ function verdictBand(slug, c, state, v, art, REAL){
   }
   let act;
   if (REAL) act = `<span class="done">Flagged for review, not declared. It could also be bot handling.</span>`;
-  else if (c.decision === "confirmed") act = `<span class="done">Incident declared by a person. Voice alert played.</span>`;
+  else if (c.decision === "confirmed") act = `<span class="done">Incident declared by a person. ${soundOn ? "Voice alert played." : "Turn on alert sound to hear the voice alert."}</span>`;
   else if (c.decision) act = `<span class="done">Marked as not an incident.</span>`;
   else act = `<button class="on-colour" onclick="post('/api/confirm','slug=${slug}',this)">Declare incident</button><button class="quiet" onclick="post('/api/dismiss','slug=${slug}',this)">Not an incident</button>`;
   return `<div class="verdict"><div class="v">Customers can't ${esc(cant(c.title))}.</div><div class="why">${why}</div><div class="actions">${act}</div></div>`;
@@ -359,12 +359,12 @@ function card(slug, c, art, REAL){
     const m = /Step\s+(\d+)/i.exec(last), n = (c.steps || []).length, cur = m ? Math.min(+m[1], n) : 0;
     const segs = Array.from({length: n}, (_, i) => `<i class="${i + 1 < cur ? "d" : i + 1 === cur ? "c" : ""}"></i>`).join("");
     const now = state === "queued" ? "Waiting for a browser…" : cur ? esc((c.steps || [])[cur - 1]) : (c.steps_taken ? "Reading the page…" : "Opening the site…");
-    body = `<div class="track" data-k="body"><div class="now"><small>${cur ? `Step ${cur} of ${n}` : "Starting"}</small>${now}</div><div class="segs">${segs}</div></div>`;
+    body = `<div class="track" data-k="body"><div class="now"><small>${cur ? `Step ${cur} of ${n}` : c.recheck ? "Re-checking the corrected version" : "Starting"}</small>${now}</div><div class="segs">${segs}</div></div>`;
   } else {
     let diff = "";
     if (state === "stale") {
       const fixed = (v.corrected_steps || []).map((s, i) => `<li class="new" style="--i:${i}">${esc(clean(s))}</li>`).join("");
-      diff = `<div class="cols"><div class="box"><h4>Published</h4><ol>${steps}</ol></div><div class="box"><h4>Verified fix</h4><ol>${fixed}</ol></div></div>`;
+      diff = `<div class="cols"><div class="box"><h4>Published</h4><ol>${steps}</ol></div><div class="box"><h4>Drafted fix · route completed by the agent</h4><ol>${fixed}</ol></div></div>`;
     } else if (state === "broken") {
       diff = `<div class="box"><h4>Published steps</h4><ol>${steps}</ol></div>` + (REAL ? "" : `<div class="box"><h4>${c.decision === "confirmed" ? "Incident declared" : "Proposed incident"} · Sev 2<span class="voice" aria-hidden="true"><i></i><i></i><i></i></span></h4><div class="quote">Found by the agent right after the latest release, with the failing step and screenshot attached.${c.replay_url ? ` <a href="${esc(c.replay_url)}" target="_blank" rel="noopener">Watch the agent's replay</a>` : ""}</div></div>`);
     } else if (state === "kept") {
@@ -374,7 +374,7 @@ function card(slug, c, art, REAL){
     if (diff) rest = `<div class="k" data-k="diff">${diff}</div>`;
   }
   const guide = f => `/guides/${esc(String(f).split("/").pop())}`;
-  const player = f => String(f).endsWith(".mp4") ? `<video controls preload="none" src="${guide(f)}"></video>` : `<audio controls preload="none" src="${guide(f)}"></audio>`;
+  const player = f => String(f).endsWith(".mp4") ? `<video controls preload="metadata" src="${guide(f)}#t=0.5"></video>` : `<audio controls preload="none" src="${guide(f)}"></audio>`;
   const kind = c.audio ? (String(c.audio).endsWith(".mp4") ? "Video guide" : String(c.audio).includes("support-line") ? "Support-line answer" : "Narrated guide") : "";
   const media = c.audio ? `<div class="k" data-k="media"><div class="box"><h4>${kind} · transcribed by ElevenLabs</h4>${player(c.audio)}${c.new_audio ? `<h4 style="margin-top:.8rem">New narration · recorded by ElevenLabs</h4>${player(c.new_audio)}` : ""}</div></div>` : "";
   const host = c.company ? (() => { try { return new URL(c.article_url).hostname; } catch { return "live site"; } })() : "brewbox.app";

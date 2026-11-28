@@ -7,6 +7,7 @@ import html
 import json
 import os
 import pathlib
+import re
 import shutil
 import threading
 import time
@@ -172,6 +173,8 @@ def run_once(sweep_id, slug, art, attempt):
                     card["steps_taken"] = card.get("steps_taken", 0) + 1
         result = handle.wait_for_completion()
         v = result.answer if isinstance(result.answer, Verdict) else None
+        if v:  # the agent sometimes numbers its steps; the help centre's list numbers them already
+            v.corrected_steps = [re.sub(r"^\s*\d+[.)]\s*", "", x) for x in v.corrected_steps]
         with lock:
             if v is None:
                 card.update(status="error", error=result.error or f"no verdict ({result.status})")
@@ -499,7 +502,7 @@ class Handler(BaseHTTPRequestHandler):
             f = ROOT / "assets" / "guides" / name
             if "/" in name or not name.endswith((".mp3", ".mp4")) or not f.is_file():  # only our own guide recordings
                 return self.send("not found", code=404)
-            return self.send(f.read_bytes(), "video/mp4" if name.endswith(".mp4") else "audio/mpeg")
+            return self.send_file_range(f, "video/mp4" if name.endswith(".mp4") else "audio/mpeg")
         if u.path == "/tts":
             audio = tts(q.get("text", [""])[0][:300])
             return self.send(audio, "audio/mpeg") if audio else self.send("no ElevenLabs key", code=503)
