@@ -15,6 +15,8 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+body.guest .po{display:none!important}
+.guestnote{font-size:.85rem;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem}
 html{background:var(--ink)}
 body{margin:0;min-height:100vh;color:var(--text);font:100%/1.5 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
   background:radial-gradient(80% 50% at 15% -10%,rgba(184,166,255,.18),transparent 60%),var(--ink);background-attachment:fixed}
@@ -206,12 +208,13 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
   <div class="controls">
     <button class="primary" onclick="post('/api/sweep','',this)">Run sweep</button>
     <div class="seg">
-      <button id="real" hidden onclick="post('/api/sweep','set=real',this)">Real sites</button>
-      <button onclick="post('/api/sweep','set=voice',this)">Voice &amp; video</button>
+      <button id="real" class="po" hidden onclick="post('/api/sweep','set=real',this)">Real sites</button>
+      <button class="po" onclick="post('/api/sweep','set=voice',this)">Voice &amp; video</button>
     </div>
+    <span class="guestnote" id="guestnote" hidden>Guest view: you can ship a release and approve fixes</span>
     <div class="ghost controls">
       <button id="sound" onclick="toggleSound()">Turn on alert sound</button>
-      <button onclick="post('/api/reset','',this)">Reset</button>
+      <button class="po" onclick="post('/api/reset','',this)">Reset</button>
     </div>
   </div>
 </header>
@@ -263,7 +266,7 @@ async function post(url, body, btn){
   const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded", "X-Admin-Token": KEY}, body: body || ""}).catch(() => null);
   if (!r) notice = "Can't reach the server. Check the connection.";
   else if (r.status === 409) notice = "Agents are mid-run. Try again when they finish.";
-  else if (r.status === 403) notice = "Presenter only: open this page once with ?key=<admin password>.";
+  else if (r.status === 403) notice = "That control is for the presenter during the live demo.";
   else if (!r.ok) notice = "That didn't work (" + r.status + ").";
   else notice = "";
   if (btn && !r?.ok) btn.disabled = false;
@@ -471,6 +474,10 @@ async function tick(){
   }
   firstTick = false;
 }
+// Guests (judges on the live link) get the sandbox and the decisions; presenter-only controls are hidden, not refused.
+fetch("/api/whoami", {headers: {"X-Admin-Token": KEY}}).then(r => r.json()).then(w => {
+  document.body.classList.toggle("guest", !w.presenter); document.getElementById("guestnote").hidden = !!w.presenter;
+}).catch(() => {});
 loadFindings(); tick(); setInterval(tick, 1500);
 </script>
 </body>

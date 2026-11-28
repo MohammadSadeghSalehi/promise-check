@@ -14,9 +14,8 @@
     "goal": "cancel the Brewbox subscription",
     "steps": [
       "Click Account in the top menu.",
-      "Click the 'Manage plan' button.",
-      "Click 'End membership'.",
-      "Click 'Yes, end membership'. You will see 'Your subscription has been cancelled'."
+      "Click the 'Cancel subscription' button.",
+      "Click 'Yes, cancel'. You will see 'Your subscription has been cancelled'."
     ]
   },
   "change-address": {

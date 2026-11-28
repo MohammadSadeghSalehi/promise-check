@@ -389,6 +389,11 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def is_presenter(self):
+        # Hosted: the presenter sends ADMIN_TOKEN. Laptop + tunnel: tunnel traffic is marked by Cloudflare's header.
+        token = os.getenv("ADMIN_TOKEN")
+        return (self.headers.get("X-Admin-Token") == token) if token else not self.headers.get("Cf-Connecting-Ip")
+
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
@@ -428,6 +433,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "max-age=3600")
             self.end_headers()
             return self.wfile.write(body)
+        if u.path == "/api/whoami":
+            return self.send(json.dumps({"presenter": self.is_presenter()}), "application/json")
         if u.path == "/api/findings":  # verified real-site findings, read-only evidence
             return self.send((ROOT / "evidence" / "findings.json").read_bytes(), "application/json")
         if u.path.startswith("/evidence/"):
@@ -455,11 +462,12 @@ class Handler(BaseHTTPRequestHandler):
         form = urllib.parse.parse_qs(self.rfile.read(n).decode()) if n else {}
         # The room may ship a release; only the presenter may drive the dashboard. Hosted: the presenter sends
         # ADMIN_TOKEN. Laptop + tunnel: tunnel traffic also arrives from localhost, so Cloudflare's header marks it.
-        if u.path.startswith("/api/"):
-            token = os.getenv("ADMIN_TOKEN")
-            allowed = (self.headers.get("X-Admin-Token") == token) if token else not self.headers.get("Cf-Connecting-Ip")
-            if not allowed:
-                return self.send('{"error":"presenter only"}', "application/json", 403)
+        # Guests (judges trying the live link) may run the sandbox and be the person in the loop: a sandbox sweep,
+        # decisions and re-checks. Reset, real-site checks and voice/video stay presenter-only: disruptive or costly.
+        guest_ok = (u.path == "/api/sweep" and form.get("set", ["demo"])[0] == "demo") or \
+                   (u.path in ("/api/approve", "/api/reject", "/api/confirm", "/api/dismiss", "/api/recheck") and sweep.get("set", "demo") == "demo")
+        if u.path.startswith("/api/") and not guest_ok and not self.is_presenter():
+            return self.send('{"error":"presenter only"}', "application/json", 403)
         if u.path in ("/release", "/api/sweep", "/api/reset") and busy():
             # Changing the app under running agents would corrupt their verdicts.
             msg = "Agents are mid-run. Try again in a minute."
