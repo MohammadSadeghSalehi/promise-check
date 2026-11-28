@@ -14,6 +14,12 @@ Promise Check has AI agents follow every help article, word for word, after each
 
 Out of date → it drafts the fix. Broken → it proposes an incident. A person approves both.
 
+### Post 1, short version (under 280 characters, if you don't have X Premium)
+
+Spent today at the @hcompany_ai Computer Use Agents Hackathon in London. Always great to be back at @encodeclub 🫶
+
+Built Promise Check: AI agents follow every help article, word for word, after each release. Out of date → it drafts the fix. Broken → it proposes an incident.
+
 ## Post 2 (reply): attach video/launch/promise-check-launch.mp4 (58 s)
 
 The full film. A judge secretly breaks our sandbox app from their phone, and the agents find what changed:
