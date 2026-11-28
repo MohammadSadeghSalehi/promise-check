@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Promise Check">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#221A3D"/>
+      <stop offset="1" stop-color="#0B0A10"/>
+    </linearGradient>
+    <linearGradient id="quote" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D2C6FF"/>
+      <stop offset="1" stop-color="#9C86FF"/>
+    </linearGradient>
+    <linearGradient id="check" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E6FF7A"/>
+      <stop offset="1" stop-color="#BEEB1F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#tile)"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="3"/>
+  <g transform="translate(10 -26)">
+  <!-- the promise: the first stroke of an opening quotation mark -->
+  <path d="M150 300c0-64 30-116 84-140l14 30c-30 16-46 40-50 70 30 0 52 22 52 52s-24 54-54 54c-30 0-46-24-46-66z" fill="url(#quote)"/>
+  <!-- the check: the second stroke becomes a tick -->
+  <path d="M268 318l46 46 108-140" fill="none" stroke="url(#check)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

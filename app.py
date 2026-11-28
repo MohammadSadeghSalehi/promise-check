@@ -425,6 +425,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "max-age=3600")
             self.end_headers()
             return self.wfile.write(body)
+        if u.path == "/logo.svg":
+            return self.send((ROOT / "assets/logos/promise-check-mark.svg").read_bytes(), "image/svg+xml")
         if u.path.startswith("/guides/"):
             name = u.path.removeprefix("/guides/")
             f = ROOT / "assets" / "guides" / name
