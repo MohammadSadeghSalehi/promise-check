@@ -55,7 +55,7 @@ A help article is prose written for a person looking at a screen. There's no sel
 
 **Sandbox record:** 36 of 36 verdicts correct across 12 secret releases, scored automatically against each release's hidden answer key (one automatic retry allowed per article).
 
-**Try it yourself:** open the [live demo](https://promise-check.onrender.com), press **Ship a release**, tick any changes, then watch three agents work and press **Approve** or **Declare** yourself. No login.
+**Try it yourself:** open the [live demo](https://promise-check.onrender.com), press **Try it live**, then **Ship a release**, tick any changes, then watch three agents work and press **Approve** or **Declare** yourself. No login.
 
 <p align="center"><img src="docs/dashboard.jpg" width="820" alt="Promise Check dashboard with verdict bands, the hidden-then-revealed answer key, and the published versus fixed steps"></p>
 
@@ -98,7 +98,7 @@ PUBLIC_URL=https://<your-tunnel>.trycloudflare.com
 .venv/bin/python app.py
 ```
 
-Open `http://localhost:8000/?key=<ADMIN_TOKEN>` once; the browser remembers it. The judges' release page is `/release`.
+Open `http://localhost:8000/` for the landing page, or `http://localhost:8000/live?key=<ADMIN_TOKEN>` once for the presenter dashboard (the browser remembers the key). The judges' release page is `/release`.
 
 **Deploy:** the `Dockerfile` runs unchanged on any container host. The live demo runs on Render's free plan.
 

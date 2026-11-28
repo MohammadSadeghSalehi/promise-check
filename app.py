@@ -431,7 +431,16 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         if u.path == "/":
+            return self.send((ROOT / "landing.html").read_bytes())
+        if u.path in ("/live", "/live/"):
             return self.send((ROOT / "dashboard.html").read_text().replace("__PUBLIC_URL__", PUBLIC_URL))
+        if u.path in ("/brand/h.svg", "/brand/elevenlabs.svg"):
+            name = "h-logo-white.svg" if u.path.endswith("h.svg") else "elevenlabs-logo-white.svg"
+            return self.send((ROOT / "assets" / "logos" / name).read_bytes(), "image/svg+xml")
+        if u.path == "/api/stats":
+            runs = load_runs()
+            arts = [a for r in runs for a in r["articles"].values()]
+            return self.send(json.dumps({"releases": len(runs), "total": len(arts), "right": sum(a["want"] == a["got"] for a in arts)}), "application/json")
         if u.path.startswith("/app"):
             out = app_route(u.path, q)
             return self.send(out) if out else self.send("not found", code=404)
@@ -526,7 +535,7 @@ class Handler(BaseHTTPRequestHandler):
                 for k in release:
                     release[k] = k in form
             start_sweep()
-            return self.send(RELEASE_DONE.replace("__MSG__", "Release shipped.<p>Three agents are now reading Brewbox's help articles. They'll find what you changed in about a minute.</p><a href=/ class=watch>Watch it live</a><br><a href=/release>Ship another</a>"))
+            return self.send(RELEASE_DONE.replace("__MSG__", "Release shipped.<p>Three agents are now reading Brewbox's help articles. They'll find what you changed in about a minute.</p><a href=/live class=watch>Watch it live</a><br><a href=/release>Ship another</a>"))
         if u.path == "/api/sweep":
             which = form.get("set", ["demo"])[0]
             if which == "voice" and not eleven_key():

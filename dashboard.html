@@ -18,6 +18,7 @@
 body.guest .po{display:none!important}
 .shipbtn{display:inline-flex;align-items:center;min-height:44px;padding:.7rem 1.25rem;border-radius:12px;background:var(--lilac);color:#140F24;font-weight:600;text-decoration:none;margin:0 0 1.25rem;transition:transform 250ms var(--spring)}
 .shipbtn:active{transform:scale(.96)}.shipbtn.small{margin:0;padding:.55rem 1rem;background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+@media (max-width:1700px){.guestnote{display:none!important}}
 .guestnote{font-size:.85rem;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem}
 html{background:var(--ink)}
 body{margin:0;min-height:100vh;color:var(--text);font:100%/1.5 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
@@ -217,6 +218,9 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
 
 @media (max-width:1600px){.brand p{display:none}}
 @media (max-width:760px){
+  header{position:static;gap:.75rem}
+  .controls{gap:.4rem}.controls button,.shipbtn.small{min-height:40px;padding:.45rem .8rem;font-size:.85rem}
+  .hero .bigqr{display:none}
   header,main{padding-left:16px;padding-right:16px}
   .story{margin:1rem 16px 0}section{padding:0 16px}
   .mini-qr{display:none!important}.cols{grid-template-columns:1fr}
@@ -229,8 +233,8 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
 </head>
 <body class="guest">
 <header>
-  <div class="brand"><img src="/logo.svg" alt="">
-    <div><h1>Promise <span>Check</span></h1><p>Your help centre is a test suite nobody runs. We run it after every release.</p></div></div>
+  <a class="brand" href="/" style="text-decoration:none;color:inherit"><img src="/logo.svg" alt="">
+    <div><h1>Promise <span>Check</span></h1><p>Your help centre is a test suite nobody runs. We run it after every release.</p></div></a>
   <div class="spacer"></div>
   <div class="mini-qr" id="miniqr" hidden><div class="qr" id="qr-small"></div><span>Scan to ship<br>a secret release</span></div>
   <div class="controls">
@@ -240,7 +244,7 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
       <button onclick="post('/api/sweep','set=voice',this)">Voice &amp; video</button>
     </div>
     <a class="shipbtn small po-hide" id="guestship" href="/release" target="_blank" rel="noopener">Ship a release</a>
-    <span class="guestnote" id="guestnote">Try everything: ship a release, run the voice guides, approve fixes</span>
+    <span class="guestnote" id="guestnote">Open to try</span>
     <div class="ghost controls">
       <button id="sound" onclick="toggleSound()">Turn on alert sound</button>
       <button class="po" id="gp" onclick="post('/api/guests','',this)">Pause guest runs</button>
@@ -254,7 +258,7 @@ tr.new{animation:flash 1.2s var(--out)}@keyframes flash{from{background:rgba(212
 
 <section id="filmsec">
   <div class="panel film">
-    <div class="filmcopy"><h2>The 35-second version</h2><p class="sub">What Promise Check does, from a release that breaks a help article to the fix a person approves.</p></div>
+    <div class="filmcopy"><h2 style="font-size:1.6rem;letter-spacing:-.02em">The 35-second version</h2><p class="sub" style="font-size:1.05rem;margin-top:.5rem">What Promise Check does, from a release that breaks a help article to the fix a person approves.</p></div>
     <video controls preload="none" playsinline poster="/film-poster.jpg" src="/film.mp4" aria-label="Promise Check launch film, 35 seconds, with captions"></video>
   </div>
 </section>
@@ -450,6 +454,8 @@ async function tick(){
   const list = Object.values(arts), running = list.some(c => c.status === "queued" || c.status === "running");
   document.getElementById("real").hidden = !s.has_real;
   document.getElementById("gp").textContent = s.guests_paused ? "Resume guest runs" : "Pause guest runs";
+  const changed = Object.values(s.release || {}).some(Boolean);
+  if (VOICE && !running && list.length && list.every(c => c.outcome === "kept") && !changed && !notice) notice = "Nothing changed in Brewbox, so the guides still hold. Ship a release first, then check them again.";
   if (s.guests_paused && document.body.classList.contains("guest") && !notice) notice = "A live demo is running on stage. You can watch; new runs resume shortly.";
   document.getElementById("miniqr").hidden = !list.length;
 
@@ -460,7 +466,7 @@ async function tick(){
   const kind = REAL ? "public help articles" : VOICE ? "spoken guides" : "help articles";
   const on = Object.entries(s.sweep.release || {}).filter(([, v]) => v).map(([k]) => NAMES[k]);
   let line, pills = "";
-  if (!list.length) line = "No release yet. Scan the code to ship a secret change to Brewbox.";
+  if (!list.length) line = "No release yet. Ship a secret change to Brewbox to start.";
   else if (running) {
     line = `${list.length} agent${list.length > 1 ? "s" : ""} following ${list.length} ${kind} on the live product <span class="mute num">· ${doneN} of ${list.length} done</span>`;
     if (!REAL && !VOICE) pills = `<span class="pill">Secret release · hidden until verdicts land</span>`;
@@ -479,7 +485,7 @@ async function tick(){
   if (!list.length) {
     if (!cards.querySelector(".hero")) {
       cards.innerHTML = `<div class="hero"><div class="bigqr" id="qr-big"></div><div><h2>Ship a secret release.</h2>
-        <p>Scan with your phone, or open the release page on this computer, and change anything in Brewbox. Our agents will then follow every help article on the live app and tell you which ones no longer work.</p><a class="shipbtn" href="/release" target="_blank" rel="noopener">Ship a secret release</a>
+        <p>Change anything in Brewbox, from your phone or right here. Our agents will then follow every help article on the live app and tell you which ones no longer work.</p><a class="shipbtn" href="/release" target="_blank" rel="noopener">Ship a secret release</a>
         <div class="loop" aria-hidden="true"><div class="art"><small>Help article</small><span class="ln">Click <b>‘Cancel subscription’</b><i class="strk"></i></span></div>
         <svg class="arr" viewBox="0 0 40 16"><path d="M1 8h34M28 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div class="appmini"><small>Live product</small><span class="flip"><span class="f1">Cancel subscription</span><span class="f2">End membership</span></span></div>
