@@ -9,7 +9,7 @@ Today at the London computer-use hackathon I built Promise Check:
 → stale article? it finds the new route and drafts the fix
 → broken journey? it flags the incident before the first ticket
 
-Built on H Company's Agents API. [tag H Company's X account here, and the event's]
+Built on H Company's Agents API. [tag H Company and the event; optionally ElevenLabs (voice alerts), Zendesk and incident.io (the workflow it feeds)]
 
 ---
 Shorter variant (if the clip is the star):

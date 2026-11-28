@@ -1,0 +1,3 @@
+I'll generate one 16:9 background plate and save it as `backdrop.jpg`.
+
+The plate is generated. I'll place `backdrop.jpg` in the current folder.

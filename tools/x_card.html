@@ -11,7 +11,7 @@ body{background:radial-gradient(70% 60% at 30% 20%,rgba(184,166,255,.20),transpa
   radial-gradient(50% 50% at 85% 80%,rgba(212,255,58,.10),transparent 60%),var(--ink);
   color:var(--text);font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:72px;-webkit-font-smoothing:antialiased}
-.stage{display:flex;align-items:center;gap:56px}
+.stage{display:flex;align-items:center;gap:36px}
 .card{width:520px;height:300px;border-radius:36px;padding:40px 44px;display:flex;flex-direction:column;justify-content:space-between;
   background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);
   box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 40px 80px -30px rgba(0,0,0,.8)}
@@ -26,7 +26,18 @@ body{background:radial-gradient(70% 60% at 30% 20%,rgba(184,166,255,.20),transpa
 .screen{position:relative;flex:1;display:flex;align-items:center}
 .btn{position:relative;font-size:30px;font-weight:600;letter-spacing:-.01em;padding:22px 36px;border-radius:18px;background:#F3F0FA;color:#120E1C;
   box-shadow:0 0 0 5px var(--ink),0 0 0 9px var(--kept),0 0 60px 12px rgba(212,255,58,.25)}
-.cursor{position:absolute;left:250px;top:44px;width:46px;height:46px}
+.cursor{position:absolute;right:-24px;bottom:-26px;width:42px;height:42px}
+.card{width:650px;padding:40px 36px}
+.path{display:flex;align-items:center;flex-wrap:nowrap;gap:10px;font-size:23px;font-weight:600;letter-spacing:-.01em}
+.crumb{padding:12px 18px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.crumb.dead{color:rgba(243,240,250,.5);text-decoration:line-through;text-decoration-color:var(--broken);text-decoration-thickness:3px;
+  border-color:rgba(255,90,60,.45);background:rgba(255,90,60,.08)}
+.crumb.new{color:var(--kept);border-color:rgba(212,255,58,.4);background:rgba(212,255,58,.08)}
+.sep{color:var(--mute);font-weight:400}
+.btnwrap{position:relative}
+.btnwrap .btn{font-size:22px;padding:12px 18px;border-radius:14px;display:inline-block;white-space:nowrap;
+  box-shadow:0 0 0 4px var(--ink),0 0 0 7px var(--kept),0 0 50px 10px rgba(212,255,58,.22)}
+body::before{content:"";position:fixed;inset:0;background:url(../assets/bg/backdrop.jpg) center/cover no-repeat;opacity:.6;z-index:-1}
 h1{font-size:72px;line-height:1.05;letter-spacing:-.035em;font-weight:700;text-align:center}
 h1 span{color:var(--lilac)}
 .brand{position:absolute;left:64px;bottom:52px;font-size:22px;font-weight:600;letter-spacing:-.01em;color:var(--mute)}
@@ -37,20 +48,18 @@ h1 span{color:var(--lilac)}
   <div class="stage">
     <div class="card">
       <div class="label">Help article says</div>
-      <div class="step"><span class="num">3.</span><s>Click “Cancel subscription”</s></div>
-      <div class="tag bad">Out of date</div>
+      <div class="path"><span class="crumb">Account</span><span class="sep">›</span><span class="crumb dead">Cancel subscription</span></div>
+      <div class="tag bad">Button renamed and moved</div>
     </div>
     <div class="arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F3F0FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
     <div class="card">
-      <div class="label">Live product shows</div>
-      <div class="screen">
-        <div class="btn">End membership</div>
-        <svg class="cursor" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.6 19z" fill="#D4FF3A" stroke="#0B0A10" stroke-width="1.2" stroke-linejoin="round"/></svg>
-      </div>
-      <div class="tag good">Fix drafted by the agent</div>
+      <div class="label">The agent finds in the live product</div>
+      <div class="path"><span class="crumb">Account</span><span class="sep">›</span><span class="crumb new">Manage plan</span><span class="sep">›</span>
+        <span class="btnwrap"><span class="btn">End membership</span><svg class="cursor" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.6 19z" fill="#D4FF3A" stroke="#0B0A10" stroke-width="1.2" stroke-linejoin="round"/></svg></span></div>
+      <div class="tag good">Corrected article drafted</div>
     </div>
   </div>
   <h1>Your help centre, <span>tested by an AI agent.</span></h1>
-  <div class="brand"><b>Promise Check</b> · built on H Company's Agents API</div>
+  <div class="brand"><b>Promise Check</b> · built on H Company's Agents API · voice alerts by ElevenLabs</div>
 </body>
 </html>
