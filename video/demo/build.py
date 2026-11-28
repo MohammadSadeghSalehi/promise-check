@@ -9,13 +9,13 @@ phases = json.loads((D / "phases.json").read_text())
 VO = {p.stem: float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)]))
       for p in (D / "vo").glob("*.mp3")}
 FAST = {"intro": 4, "starting": 14, "startingFast": 14, "running": 2, "runningFast": 14, "verdicts": 2, "broken": 2, "stale": 2, "recheck": 24, "recheckFast": 24, "kept": 2, "voice": 24, "voiceFast": 24, "voiceVerdict": 3, "real": 2}
-SKIP = {"dashboard", "outro", "end"}  # phases cut from the 2-minute version
+SKIP = {"dashboard", "real", "outro", "end"}  # phases cut from the 2-minute version
 
 # Walk the frames on the output timeline. Each narrated phase plays at real speed until its line has finished,
 # then its waiting is fast-forwarded. Lines never overlap.
 by_t = sorted(phases, key=lambda p: p["t"])
 lines, out_t, fast_spans, vo_at = ["file 'titlecard.jpg'\nduration 2.2"], 2.2, [], []  # branded open, as in the launch film
-vo_end, vo_free, seen, cur = 0.0, 0.0, set(), None
+vo_end, vo_free, seen, cur, starts = 0.0, 0.0, set(), None, {}
 
 def say(name):
     global vo_end, vo_free
@@ -32,6 +32,10 @@ for i, f in enumerate(frames[:-1]):
                 lines.append(f"file 'frames_hlog.jpg'\nduration {d:.3f}"); out_t += d
             if p["vo"] and p["name"] not in SKIP:
                 say(p["vo"])
+            if p["name"] == "real":
+                say("real"); d = vo_end + 0.6 - out_t
+                lines.append(f"file 'frames_real.jpg'\nduration {d:.3f}"); out_t += d
+            starts[p["name"]] = out_t
     if cur is None or cur["name"] in SKIP:
         continue
     s = 1 if out_t < vo_end + 0.4 else FAST.get(cur["name"], 1)
@@ -63,19 +67,23 @@ merged = [m for m in merged if m[1] - m[0] > 0.6]
 print("length %.1fs" % total, *(f"{n}@{t:.1f}" for n, t in vo_at))
 
 badge = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b, _ in merged) or "0"
-inputs = ["-f", "concat", "-safe", "0", "-i", str(D / "list.txt"), "-stream_loop", "-1", "-i", str(D.parent / "launch" / "music.mp3"),
+inputs = ["-f", "concat", "-safe", "0", "-i", str(D / "list.txt"), "-i", str(D.parent / "launch" / "music.mp3"),
           "-loop", "1", "-i", str(D / "badge.png")]
 for n, _ in vo_at:
     inputs += ["-i", str(D / "vo" / f"{n}.mp3")]
 vo_chain = "".join(f"[{i + 3}:a]adelay={int(t * 1000)}|{int(t * 1000)}[n{i}];" for i, (_, t) in enumerate(vo_at))
 vo_mix = "".join(f"[n{i}]" for i in range(len(vo_at))) + f"amix=inputs={len(vo_at)}:normalize=0,apad=whole_dur={total:.2f}[vo];"
 fc = (
-    f"[0:v]fps=30,scale=1728:1080:flags=lanczos,pad=1920:1080:96:0:color=0x0B0A10,"
+    # Intro: zoom into the hero so the half-hidden heading under the caption is out of frame.
+    f"[0:v]split[full][zin];[zin]crop=1360:850:120:0,scale=1600:1000:flags=lanczos[zoom];"
+    f"[full][zoom]overlay=0:0:enable='between(t,2.2,{starts['release'] - 0.05:.2f})',"
+    f"fps=30,scale=1728:1080:flags=lanczos,pad=1920:1080:96:0:color=0x0B0A10,"
     f"fade=in:st=0:d=0.5,fade=out:st={total - 0.8:.2f}:d=0.8[v0];"
     f"[v0][2:v]overlay=x=(W-w)/2:y=28:shortest=1:enable='{badge}'[vb];"
     + vo_chain + vo_mix +
     "[vo]asplit=2[vo1][vo2];"
-    f"[1:a]atrim=0:{total:.2f},aresample=48000,volume=0.45,afade=in:d=0.8,afade=out:st={total - 2.5:.2f}:d=2.5[mus];"
+    "[1:a]aresample=48000,asplit=3[m1][m2][m3];[m1][m2]acrossfade=d=6:c1=qsin:c2=qsin[m12];[m12][m3]acrossfade=d=6:c1=qsin:c2=qsin[bed];"
+    f"[bed]atrim=0:{total:.2f},volume=0.45,afade=in:d=0.8,afade=out:st={total - 2.5:.2f}:d=2.5[mus];"
     "[mus][vo1]sidechaincompress=threshold=0.03:ratio=8:attack=25:release=450[duck];"
     "[duck][vo2]amix=inputs=2:normalize=0,aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=9[a]"
 )
