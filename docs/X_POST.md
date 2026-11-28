@@ -4,13 +4,15 @@ Rules: tag @hcompany_ai and @encodeclub, then drop the post link in the hackatho
 
 ## Post 1: attach video/launch/promise-check-x-cut.mp4 (35 s)
 
+Spent today at the @hcompany_ai Computer Use Agents Hackathon in London, building agents that improve customer experience. Always great to be back at @encodeclub 🫶
+
+What I built, Promise Check:
+
 Every help article is a promise. Then a release moves the button, and the promise quietly breaks.
 
-So today I built Promise Check: AI agents that follow every help article, word for word, after each release.
+Promise Check has AI agents follow every help article, word for word, after each release.
 
 Out of date → it drafts the fix. Broken → it proposes an incident. A person approves both.
-
-Built at the @hcompany_ai computer-use hackathon. Always great to be back at @encodeclub 🫶
 
 ## Post 2 (reply): attach video/launch/promise-check-launch.mp4 (58 s)
 
