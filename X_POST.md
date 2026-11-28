@@ -1,21 +1,25 @@
-# X post (attach assets/x_post.png, plus a 20-30 s screen clip if possible)
+# X thread
 
-Your help centre is lying to your customers.
+## Post 1: attach video/launch/promise-check-x-cut.mp4 (the short cut)
 
-Every release moves a button. The help article still says "click Cancel subscription". Customers get stuck and open a ticket.
+Every help article is a promise. Then a release moves the button and the promise quietly breaks.
 
-Today at the London computer-use hackathon I built Promise Check:
-→ an AI agent follows every help article, word for word, on the live product
-→ stale article? it finds the new route and drafts the fix
-→ broken journey? it flags the incident before the first ticket
+Today at the London computer-use hackathon I built Promise Check: H Company agents follow every help article, word for word, after each release.
 
-Built on H Company's Agents API. [tag H Company and the event; optionally ElevenLabs (voice alerts), Zendesk and incident.io (the workflow it feeds)]
+Out of date → it drafts the fix. Broken → it proposes an incident. A person approves both.
 
----
-Shorter variant (if the clip is the star):
+[tag H Company and the event]
 
-I gave an AI agent our help centre and told it to follow every article exactly.
+## Post 2 (reply): attach video/launch/promise-check-launch.mp4 (the full 58 s film)
 
-After each release it finds the ones that lie, fixes them, and pages us when a journey is broken, before any customer notices.
+The full walkthrough:
+- a judge secretly breaks our sandbox app from their phone
+- 30/30 verdicts correct across 10 secret releases in the sandbox
+- video guides too: ElevenLabs transcribes them, the agent checks them, and the voice-over is re-recorded once a fix is approved
+- read-only checks of real help centres spotted drifted wording at Next, National Express and SNCF Connect
 
-Built today on H Company's Agents API.
+Built on H Company's Agents API, voice by ElevenLabs. [tag ElevenLabs; optionally Zendesk and incident.io]
+
+## Image-only fallback
+
+assets/x_post.png (the before/after card), with Post 1's text.

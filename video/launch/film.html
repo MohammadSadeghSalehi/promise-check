@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Promise Check launch film</title>
+<style>
+:root{--ink:#0B0A10;--text:#F3F0FA;--mute:#B3ADC4;--lilac:#B8A6FF;--kept:#D4FF3A;--stale:#FFB020;--broken:#FF5A3C;--surface:#14111D}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ink);color:var(--text);font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#bg{position:absolute;inset:-40px;background:linear-gradient(180deg,rgba(11,10,16,.25),rgba(11,10,16,.9) 78%),url(../../assets/bg2/backdrop.jpg) center top/cover}
+.s{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
+.c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.glass{background:rgba(20,17,29,.82);border:1px solid rgba(255,255,255,.12);border-radius:36px;box-shadow:0 2px 8px rgba(0,0,0,.4),0 50px 100px -40px rgba(0,0,0,.9)}
+.label{font-size:22px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#cap{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);max-width:1500px;text-align:center;font-size:42px;font-weight:600;letter-spacing:-.01em;line-height:1.25;padding:14px 28px;border-radius:18px;background:rgba(11,10,16,.72);opacity:0;z-index:5}
+/* S1/S2 article */
+#article{width:900px;padding:56px 64px}
+#article .label{margin-bottom:34px}
+.step{font-size:54px;font-weight:600;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;position:relative;display:inline-block}
+.step .n{color:var(--mute);font-weight:500;margin-right:18px}
+#strike{position:absolute;left:0;top:56%;height:6px;border-radius:3px;background:var(--broken);width:0}
+#caret{display:inline-block;width:4px;height:52px;background:var(--lilac);vertical-align:-6px;margin-left:6px}
+#app{width:720px;padding:0;overflow:hidden;position:absolute;left:1080px;top:290px}
+#app .bar{height:56px;background:#3B2A20;display:flex;align-items:center;gap:30px;padding:0 30px;font-size:22px;font-weight:700}
+#app .body{padding:44px 40px 50px;background:#FAF7F2;color:#222;height:440px}
+#app h3{font-size:40px;margin-bottom:26px}
+.crumbs{display:flex;align-items:center;gap:14px;font-size:24px;color:#6a5a4e;margin-bottom:30px;height:34px}
+.btn{display:inline-block;background:#7A4B2A;color:#fff;border-radius:14px;padding:20px 30px;font-size:30px;font-weight:600;position:relative}
+.ring{position:absolute;inset:-10px;border-radius:20px;border:5px solid var(--kept);opacity:0}
+/* S3/S10 logo */
+.mark{width:220px;height:220px;border-radius:52px}
+.word{font-size:124px;font-weight:700;letter-spacing:-.045em;line-height:1}
+.word span{color:var(--lilac)}
+.tag{font-size:40px;color:var(--mute);letter-spacing:-.01em}
+/* product shots */
+.window{position:absolute;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 2px 8px rgba(0,0,0,.5),0 80px 140px -50px rgba(0,0,0,.95)}
+.window img{display:block;width:100%;height:100%;object-fit:cover}
+.chip{position:absolute;display:flex;align-items:center;gap:14px;font-size:28px;font-weight:650;padding:16px 26px;border-radius:999px;background:rgba(20,17,29,.92);border:1px solid rgba(255,255,255,.16);white-space:nowrap;box-shadow:0 20px 40px -20px rgba(0,0,0,.9)}
+.dot{width:14px;height:14px;border-radius:50%;background:currentColor}
+.spot{position:absolute;border-radius:22px;box-shadow:0 0 0 4000px rgba(5,4,8,.62);border:4px solid #fff;opacity:0}
+.icon{width:40px;height:40px;flex:none}
+#cursor{position:absolute;width:64px;height:64px;opacity:0}
+#ripple{position:absolute;width:30px;height:30px;border-radius:50%;border:4px solid var(--kept);opacity:0}
+/* S7 voice */
+#wave{display:flex;align-items:center;gap:10px;height:260px}
+#wave i{width:12px;border-radius:6px;background:var(--lilac)}
+.tline{font-size:36px;font-weight:600;letter-spacing:-.015em;position:relative;display:inline-block;white-space:nowrap}
+/* S8 real */
+.find{position:absolute;top:270px;width:540px}
+.find .pic{height:330px;border-radius:24px 24px 0 0;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-bottom:0}
+.find .pic img{width:100%;height:100%;object-fit:cover}
+.find .meta{background:rgba(20,17,29,.95);border:1px solid rgba(255,255,255,.14);border-radius:0 0 24px 24px;padding:24px 28px}
+.find .co{font-size:40px;font-weight:700;margin-bottom:12px}
+.find .row{font-size:30px;color:var(--mute);margin-top:6px}
+.find s{text-decoration-color:var(--broken);text-decoration-thickness:3px}
+.find b{color:#FFC14D}
+/* S9 */
+.big{font-size:300px;font-weight:700;letter-spacing:-.06em;line-height:.9;font-variant-numeric:tabular-nums}
+.big span{color:var(--mute);font-weight:500}
+#dots{display:flex;gap:22px;justify-content:center;margin-top:46px}
+#dots i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12)}
+.logos{display:flex;align-items:center;gap:36px;color:var(--mute);font-size:32px;font-weight:500}
+</style></head>
+<body>
+<div id="bg"></div>
+<div id="cap"></div>
+
+<!-- S1 + S2: the promise, then the release that breaks it -->
+<div class="s" id="s1">
+  <div class="glass c" id="article"><div class="label">Help centre · How to cancel</div>
+    <div class="step"><span class="n">2.</span><span id="typed"></span><span id="caret"></span><div id="strike"></div></div></div>
+  <div class="glass" id="app"><div class="bar"><span>Brewbox</span><span style="opacity:.8">Account</span><span style="opacity:.6">Settings</span></div>
+    <div class="body"><h3>Account</h3><div class="crumbs" id="crumbs"><span>Account</span></div>
+      <div class="btn" id="cbtn"><span id="cbtext">Cancel subscription</span><div class="ring" id="cring"></div></div></div></div>
+</div>
+
+<!-- S3: logo -->
+<div class="s" id="s3"><div class="c" style="text-align:center"><img class="mark" id="m3" src="../../assets/logos/promise-check-mark.svg"><div class="word" id="w3" style="margin-top:46px">Promise <span>Check</span></div></div></div>
+
+<!-- S4: agents at work -->
+<div class="s" id="s4">
+  <div class="window" id="win4" style="left:110px;top:150px;width:1700px;height:662px"><img src="../frames/03_cards.png"></div>
+  <div class="chip" id="c4a" style="left:110px;top:60px;color:var(--lilac)"><span class="dot"></span>Secret release shipped</div>
+  <div class="chip" id="c4b" style="right:110px;top:60px;color:var(--kept)"><span class="dot"></span>3 H agents · live</div>
+</div>
+
+<!-- S5: verdicts -->
+<div class="s" id="s5">
+  <div class="window" id="win5" style="left:0;top:0;width:1920px;height:1080px;border-radius:0;border:0"><img src="../frames/04_done.png"></div>
+  <div class="spot" id="sp1"></div><div class="spot" id="sp2"></div>
+  <div class="chip" id="c5a" style="color:var(--stale)"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Fix drafted</div>
+  <div class="chip" id="c5b" style="color:var(--broken)"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>Incident proposed</div>
+</div>
+
+<!-- S6: a person approves -->
+<div class="s" id="s6">
+  <div class="window" id="win6" style="left:0;top:0;width:1920px;height:1080px;border:0;border-radius:0"><img id="img6a" src="../frames/04_done.png" style="position:absolute"><img id="img6b" src="../frames/05_decided.png" style="position:absolute;opacity:0;clip-path:inset(0 709px 0 709px)"></div>
+  <div id="ripple"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.6 19z" fill="#fff" stroke="#0B0A10" stroke-width="1.2" stroke-linejoin="round"/></svg>
+</div>
+
+<!-- S7: voice and video guides -->
+<div class="s" id="s7">
+  <div class="c" style="display:flex;align-items:center;gap:70px">
+    <div style="text-align:center"><div id="wave"></div><img src="../../assets/logos/elevenlabs-logo-white.svg" style="height:30px;margin-top:30px;opacity:.85"></div>
+    <svg width="90" height="40" viewBox="0 0 90 40" id="arrow7"><path d="M2 20h80M66 6l16 14-16 14" fill="none" stroke="#B3ADC4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="glass" style="padding:50px 56px;width:900px"><div class="label" style="margin-bottom:28px">Video guide · sandbox demo</div>
+      <div class="tline" id="t7a">“…click the Cancel subscription button”<div id="strike7" style="position:absolute;left:0;top:56%;height:5px;border-radius:3px;background:var(--broken);width:0"></div></div>
+      <div class="tline" id="t7b" style="color:var(--kept);margin-top:26px;opacity:0">“…click Manage plan, then End membership”</div></div>
+  </div>
+</div>
+
+<!-- S8: real help centres -->
+<div class="s" id="s8">
+  <div class="find" id="f1" style="left:140px"><div class="pic"><img src="../../evidence/next_08_crop.jpg"></div><div class="meta"><div class="co">Next</div><div class="row">Says <s>Stock Check &amp; Reserve</s></div><div class="row">Shows <b>STORE STOCK CHECKER</b></div></div></div>
+  <div class="find" id="f2" style="left:690px"><div class="pic"><img src="../../evidence/natex_10_crop.jpg"></div><div class="meta"><div class="co">National Express</div><div class="row">Says <s>Find My Journey</s></div><div class="row">Shows <b>Search</b></div></div></div>
+  <div class="find" id="f3" style="left:1240px"><div class="pic"><img src="../../evidence/sncf_14_crop.jpg"></div><div class="meta"><div class="co">SNCF Connect</div><div class="row">Says <s>View prices</s></div><div class="row">Shows <b>See prices</b></div></div></div>
+  <div class="label" id="l8" style="position:absolute;left:0;right:0;top:180px;text-align:center">Live help centres · checked read-only</div>
+</div>
+
+<!-- S9: reliability -->
+<div class="s" id="s9"><div class="c" style="text-align:center"><div class="big"><span id="n9" style="color:var(--text);font-weight:700">0</span><span> / 30</span></div><div id="dots"></div>
+  <div class="label" style="margin-top:40px">verdicts correct · 10 secret releases · sandbox</div></div></div>
+
+<!-- S10: end card -->
+<div class="s" id="s10"><div class="c" style="text-align:center;display:flex;flex-direction:column;align-items:center">
+  <img class="mark" id="m10" src="../../assets/logos/promise-check-mark.svg" style="width:170px;height:170px;border-radius:40px">
+  <div class="word" style="margin-top:36px;font-size:104px">Promise <span>Check</span></div>
+  <div class="tag" style="margin-top:22px">Your help centre, tested.</div><div class="tag" style="margin-top:14px;font-size:30px;color:#B8A6FF">promise-check.onrender.com</div>
+  <div class="logos" style="margin-top:64px">built on <img src="../../assets/logos/h-logo-white.svg" style="height:52px"> <span style="opacity:.5">·</span> voice by <img src="../../assets/logos/elevenlabs-logo-white.svg" style="height:30px"></div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const out = x => 1 - Math.pow(1 - x, 3);           // confident deceleration
+const inout = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+// Scene window: fade in over 0.45 s from a, fade out over 0.45 s before b.
+const win = (t, a, b, f = .45) => Math.min(out(P(t, a, a + f)), 1 - P(t, b - f, b));
+const STEP = "Click ‘Cancel subscription’";
+// Captions mirror the voice-over (cue, duration, text); none over the logo, score and end card, which speak for themselves.
+const CAPS = [[1.0, 2.28, "Every help article is a promise."], [4.1, 4.5, "Then your product ships, the button moves, and the promise quietly breaks."],
+  [12.2, 7.2, "After every release, H agents read your help articles and follow them, word for word."],
+  [19.7, 8.78, "Out of date? The agent finds the new route and drafts the fix. Broken? It proposes an incident."],
+  [28.7, 2.28, "Nothing changes until a person approves."], [31.9, 5.85, "Video guides too: ElevenLabs listens, the agent checks, the voice-over is re-recorded."],
+  [38.4, 7.34, "On real help centres, it's spotted wording that's drifted at Next, National Express and SNCF Connect."]];
+
+const wave = $("wave"); for (let i = 0; i < 20; i++) wave.appendChild(document.createElement("i"));
+const dots = $("dots"); for (let i = 0; i < 10; i++) dots.appendChild(document.createElement("i"));
+
+window.render = t => {
+  const cap = CAPS.find(([a, d]) => t >= a - .1 && t <= a + d + .35);
+  $("cap").textContent = cap ? cap[2] : ""; $("cap").style.opacity = cap ? Math.min(out(P(t, cap[0] - .1, cap[0] + .15)), 1 - P(t, cap[0] + cap[1] + .15, cap[0] + cap[1] + .35)) : 0;
+  $("bg").style.transform = `scale(${1.04 - t * .0006}) translateY(${-t * .4}px)`;
+
+  // S1 + S2  (0 → 9.5)
+  const o1 = win(t, 0.2, 9.5); $("s1").style.opacity = o1;
+  const typed = Math.floor(STEP.length * P(t, 0.3, 1.6));
+  $("typed").textContent = STEP.slice(0, typed);
+  $("caret").style.opacity = t < 2.4 ? (Math.floor(t * 2.2) % 2 ? .15 : 1) : 0;
+  const slide = inout(P(t, 4.2, 5.2));                // article slides left to make room for the app
+  $("article").style.transform = `translate(calc(-50% - ${slide * 470}px), -50%)`;
+  $("app").style.opacity = out(P(t, 4.6, 5.3)); $("app").style.transform = `translateX(${(1 - out(P(t, 4.6, 5.4))) * 60}px)`;
+  const flip = P(t, 6.0, 6.6);                        // the release: button renamed and moved
+  $("cbtn").style.transform = `rotateX(${flip < .5 ? flip * 180 : (1 - flip) * 180}deg)`;
+  $("cbtext").textContent = flip < .5 ? "Cancel subscription" : "End membership";
+  $("crumbs").innerHTML = flip < .5 ? "<span>Account</span>" : `<span>Account</span><span>›</span><span style="color:#7A4B2A;font-weight:700">Manage plan</span>`;
+  $("cring").style.opacity = flip >= .5 ? 1 - P(t, 7.6, 8.4) : 0;
+  $("strike").style.width = `${inout(P(t, 7.1, 7.8)) * 100}%`;
+  $("article").style.borderColor = t > 7.1 ? `rgba(255,90,60,${.6 * P(t, 7.1, 7.8)})` : "rgba(255,255,255,.12)";
+
+  // S3 logo (9.5 → 12.2)
+  $("s3").style.opacity = win(t, 9.5, 12.2, .4);
+  const l3 = out(P(t, 9.5, 10.4));
+  $("m3").style.transform = `scale(${.82 + .18 * l3})`; $("m3").style.filter = `blur(${(1 - l3) * 14}px)`;
+  $("w3").style.opacity = out(P(t, 10.0, 10.7)); $("w3").style.transform = `translateY(${(1 - out(P(t, 10.0, 10.8))) * 24}px)`;
+
+  // S4 agents at work (12.2 → 19.9)
+  $("s4").style.opacity = win(t, 12.2, 19.9);
+  $("win4").style.transform = `scale(${1 + .04 * P(t, 12.2, 19.9)})`;
+  $("c4a").style.opacity = out(P(t, 12.9, 13.4)); $("c4a").style.transform = `translateY(${(1 - out(P(t, 12.9, 13.5))) * 20}px)`;
+  $("c4b").style.opacity = out(P(t, 14.2, 14.7)); $("c4b").style.transform = `translateY(${(1 - out(P(t, 14.2, 14.8))) * 20}px)`;
+
+  // S5 verdicts (19.9 → 28.7): spotlight the stale band, then the broken band
+  $("s5").style.opacity = win(t, 19.9, 28.7);
+  $("win5").style.transform = `scale(${1 + .03 * P(t, 19.9, 28.7)})`;
+  const sp = (id, chip, a, b, box, cpos) => {
+    const o = Math.min(out(P(t, a, a + .5)), 1 - P(t, b - .4, b));
+    Object.assign($(id).style, {opacity: o, left: box[0] + "px", top: box[1] + "px", width: box[2] + "px", height: box[3] + "px"});
+    Object.assign($(chip).style, {opacity: o, left: cpos[0] + "px", top: cpos[1] + "px", transform: `translateY(${(1 - out(P(t, a + .2, a + .8))) * 16}px)`});
+  };
+  sp("sp1", "c5a", 20.6, 24.4, [722, 289, 476, 222], [800, 540]);
+  sp("sp2", "c5b", 24.4, 28.5, [198, 289, 476, 244], [250, 560]);
+
+  // S6 a person approves (28.7 → 31.9): zoom on the Approve button, click, crossfade to published
+  $("s6").style.opacity = win(t, 28.7, 31.9, .35);
+  const z = 2.1, ox = 930, oy = 400;                  // zoom around the Cancel card's verdict band
+  [$("img6a"), $("img6b")].forEach(im => Object.assign(im.style, {width: "1920px", height: "1080px", transformOrigin: `${ox}px ${oy}px`, transform: `scale(${z})`}));
+  const bx = ox + (801 - ox) * z, by = oy + (468 - oy) * z;   // Approve button centre after zoom
+  const mv = inout(P(t, 28.9, 29.9));
+  Object.assign($("cursor").style, {opacity: out(P(t, 28.9, 29.2)), left: (bx + 260 * (1 - mv)) + "px", top: (by + 180 * (1 - mv)) + "px",
+    transform: `scale(${t > 30.0 && t < 30.2 ? .88 : 1})`});
+  const rp = P(t, 30.05, 30.7);
+  Object.assign($("ripple").style, {opacity: rp > 0 && rp < 1 ? 1 - rp : 0, left: (bx - 15) + "px", top: (by - 15) + "px", transform: `scale(${1 + rp * 5})`});
+  $("img6b").style.opacity = out(P(t, 30.4, 30.9));
+
+  // S7 voice and video guides (31.9 → 38.4)
+  $("s7").style.opacity = win(t, 31.9, 38.4);
+  [...wave.children].forEach((b, i) => {
+    const live = P(t, 32.1, 32.6) * (1 - P(t, 37.9, 38.3));
+    b.style.height = `${(28 + 200 * Math.abs(Math.sin(t * 5.2 + i * .55)) * (.35 + .65 * Math.abs(Math.sin(i * 1.7)))) * live + 12}px`;
+    b.style.background = t > 35.6 ? "var(--kept)" : "var(--lilac)";
+  });
+  $("arrow7").style.opacity = out(P(t, 32.8, 33.3));
+  $("t7a").style.opacity = out(P(t, 33.1, 33.6));
+  $("strike7").style.width = `${inout(P(t, 34.4, 35.0)) * 100}%`;
+  $("t7b").style.opacity = out(P(t, 35.1, 35.6)); $("t7b").style.transform = `translateX(${(1 - out(P(t, 35.1, 35.7))) * -20}px)`;
+
+  // S8 real help centres (38.4 → 46.3)
+  $("s8").style.opacity = win(t, 38.4, 46.3);
+  $("l8").style.opacity = out(P(t, 38.6, 39.1));
+  [["f1", 39.3], ["f2", 40.6], ["f3", 42.0]].forEach(([id, a]) => {
+    const k = out(P(t, a, a + .7)); $(id).style.opacity = k; $(id).style.transform = `translateY(${(1 - k) * 70}px) scale(${.96 + .04 * k})`;
+  });
+
+  // S9 reliability (46.3 → 50.9)
+  $("s9").style.opacity = win(t, 46.3, 50.9);
+  const n = Math.round(30 * out(P(t, 46.6, 48.4))); $("n9").textContent = n;
+  [...dots.children].forEach((d, i) => d.style.background = P(t, 46.6 + i * .17, 46.7 + i * .17) > 0 ? "var(--kept)" : "rgba(255,255,255,.12)");
+
+  // S10 end card (50.9 → 58)
+  $("s10").style.opacity = Math.min(out(P(t, 50.9, 51.6)), 1 - P(t, 57.4, 58));
+  const l10 = out(P(t, 50.9, 51.8)); $("m10").style.transform = `scale(${.85 + .15 * l10})`;
+};
+window.render(0);
+</script>
+</body></html>

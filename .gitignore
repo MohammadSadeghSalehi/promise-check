@@ -21,3 +21,10 @@ video/scene_*.mp4
 video/list.txt
 video/frames/
 design/
+video/launch/tooling/node_modules/
+video/launch/film_video.mp4
+video/launch/still_*.jpg
+video/launch/review_*.jpg
+video/launch/music_test.mp3
+video/launch/render.js
+video/launch/mix.py
