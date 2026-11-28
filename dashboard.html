@@ -87,6 +87,7 @@ table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.6rem}td,t
   <div class="qr"><div id="qr"></div><span>Scan to ship<br>a secret release</span></div>
   <div class="actions">
     <button class="primary" onclick="post('/api/sweep')">Run sweep</button>
+    <button id="real" hidden onclick="post('/api/sweep','set=real')">Check real sites</button>
     <button onclick="post('/api/reset')">Reset</button>
     <button id="sound" onclick="enableSound()">Sound off</button>
   </div>
@@ -102,17 +103,24 @@ new QRCode(document.getElementById("qr"), {text: PUBLIC_URL + "/release", width:
 let soundOn = false, spoken = new Set(), lastHTML = {};
 function enableSound(){ soundOn = !soundOn; document.getElementById("sound").textContent = soundOn ? "Sound on" : "Sound off"; }
 function speak(text){ if (soundOn) new Audio("/tts?text=" + encodeURIComponent(text)).play().catch(()=>{}); }
+// The presenter opens the dashboard once as /?key=<ADMIN_TOKEN>; the key is kept in this browser only.
+const KEY = (() => { const k = new URLSearchParams(location.search).get("key");
+  try { if (k) localStorage.setItem("pc-key", k); return k || localStorage.getItem("pc-key") || ""; } catch { return k || ""; } })();
+if (new URLSearchParams(location.search).has("key")) history.replaceState(null, "", location.pathname);
 async function post(url, body){
-  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: body || ""});
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded", "X-Admin-Token": KEY}, body: body || ""});
   if (r.status === 409) alert("A sweep is running. Wait for it to finish.");
+  if (r.status === 403) alert("Presenter only. Open the dashboard with ?key=<admin password>.");
   tick();
 }
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LABEL = {queued:"Queued", running:"Following the article", kept:"Promise kept", stale:"Article is stale", broken:"Journey is broken", error:"Session error"};
 const NAMES = {rename_cancel:"Cancel renamed", move_address:"Address moved", break_pause:"Pause bug"};
 
+let REAL = false;
 function card(slug, c, art){
   const state = c.status === "done" ? c.outcome : c.status, v = c.verdict || {};
+  const source = c.company ? `<div class="thoughts" style="min-height:0">${esc(c.company)} · <a href="${esc(c.article_url)}" target="_blank" rel="noopener">published article</a> · checked read-only</div>` : "";
   const shot = c.shot ? `<img class="shot" src="/shot?src=${encodeURIComponent(c.shot)}" alt="What the agent sees">` : `<div class="shot"></div>`;
   const failIdx = (v.failed_step || 0) - 1, done = c.status === "done";
   const steps = (c.steps || []).map((s, i) => `<li class="${done && state !== "kept" && i === failIdx ? "bad" : ""}">${esc(s)}</li>`).join("");
@@ -122,7 +130,8 @@ function card(slug, c, art){
     extra += `<div class="box"><h4>Where the promise broke</h4>Step ${esc(v.failed_step)} says <b>${esc(v.expected_text)}</b><br>The screen shows: ${esc(v.what_is_there_instead)}</div>`;
   if (state === "stale") {
     const fixed = (v.corrected_steps || []).map(s => `<li class="new">${esc(s)}</li>`).join("");
-    const act = c.decision === "approved"
+    const act = REAL ? `<span class="decision">Draft only: we never edit another company's help centre</span>`
+      : c.decision === "approved"
       ? `<div class="actions"><span class="decision ok">Approved and published to the help centre</span><button onclick="post('/api/recheck','slug=${slug}')">Re-check article</button></div>`
       : c.decision ? `<span class="decision no">Correction rejected</span>`
       : `<div class="actions"><button class="go" onclick="post('/api/approve','slug=${slug}')">Approve correction</button><button onclick="post('/api/reject','slug=${slug}')">Reject</button></div>`;
@@ -131,20 +140,24 @@ function card(slug, c, art){
     extra += `<div class="box"><h4>${c.recheck ? "Re-checking published steps" : "Published steps"}</h4><ol>${steps}</ol></div>`;
   }
   if (state === "broken") {
-    const act = c.decision ? `<span class="decision ${c.decision === "confirmed" ? "no" : ""}">Incident ${c.decision}</span>`
+    const act = REAL ? `<span class="decision">Real site: flagged for review, not declared. Could also be bot blocking</span>`
+      : c.decision ? `<span class="decision ${c.decision === "confirmed" ? "no" : ""}">Incident ${c.decision}</span>`
       : `<div class="actions"><button class="stop" onclick="post('/api/confirm','slug=${slug}')">Declare incident</button><button onclick="post('/api/dismiss','slug=${slug}')">Dismiss</button></div>`;
-    extra += `<div class="box incident"><h4>Proposed incident · Sev 2</h4><b class="big">Customers cannot ${esc(art?.goal || slug)}</b>
+    extra += REAL ? `<div class="box incident"><h4>Possible broken journey</h4><b class="big">Could not ${esc(art?.goal || slug)}</b>` :
+      `<div class="box incident"><h4>Proposed incident · Sev 2</h4><b class="big">Customers cannot ${esc(art?.goal || slug)}</b>
       Found after the latest release. Customer tickets so far: <span class="zero">0</span><br>
       Evidence: failing step, screenshot${c.replay_url ? `, <a href="${c.replay_url}" target="_blank" rel="noopener">agent replay</a>` : ""}.</div>${act}`;
   }
   if (c.status === "error") extra += `<div class="box incident">${esc(c.error)}</div>`;
   const meta = [c.steps_taken ? c.steps_taken + " actions" : "", c.secs ? c.secs + "s" : "", c.attempt > 1 ? "retry" : ""].filter(Boolean).join(" · ");
   return `<div class="card ${state}"><div class="top"><div class="title">${esc(c.title)}</div><span class="chip ${state}">${LABEL[state] || state}${meta ? " · " + meta : ""}</span></div>
-    ${shot}<ul class="thoughts">${thoughts}</ul>${extra}</div>`;
+    ${source}${shot}<ul class="thoughts">${thoughts}</ul>${extra}</div>`;
 }
 
 async function tick(){
   let s; try { s = await (await fetch("/api/state")).json(); } catch { return; }
+  REAL = s.sweep.set === "real";
+  document.getElementById("real").hidden = !s.has_real;
   document.getElementById("release").innerHTML = Object.entries(s.release)
     .map(([k, v]) => `<span class="pill ${v ? "on" : ""}">${NAMES[k]}</span>`).join("");
   const arts = s.sweep.articles || {}, cards = document.getElementById("cards");
@@ -162,7 +175,7 @@ async function tick(){
   }
   for (const [slug, c] of Object.entries(arts)) {
     const k = s.sweep.id + slug;
-    if (c.outcome === "broken" && !spoken.has(k)) { spoken.add(k); speak(`Promise Check alert. Customers cannot ${s.articles[slug]?.goal || slug}. No customer has reported it yet.`); }
+    if (!REAL && c.outcome === "broken" && !spoken.has(k)) { spoken.add(k); speak(`Promise Check alert. Customers cannot ${s.articles[slug]?.goal || slug}. No customer has reported it yet.`); }
   }
   let right = 0, total = 0;
   document.getElementById("runs").innerHTML = s.runs.slice().reverse().map(r => {

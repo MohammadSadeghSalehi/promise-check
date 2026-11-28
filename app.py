@@ -29,6 +29,8 @@ PUBLIC_URL = os.getenv("PUBLIC_URL", f"http://localhost:{PORT}").rstrip("/")
 ARTICLES = ROOT / "articles.json"
 ARTICLES_ORIGINAL = ROOT / "articles.original.json"
 RUNS = ROOT / "runs.json"
+REAL_ARTICLES = ROOT / "real_articles.json"  # published articles from real public sites, checked read-only
+REAL_RUNS = ROOT / "real_runs.json"
 if not ARTICLES_ORIGINAL.exists():
     shutil.copy(ARTICLES, ARTICLES_ORIGINAL)
 
@@ -69,20 +71,28 @@ class Verdict(BaseModel):
     corrected_steps: list[str]
 
 
+REAL_SITE_RULES = """
+THIS IS A REAL COMPANY'S PUBLIC WEBSITE. Never sign in, create an account, buy, add payment details, submit a form with personal data, or click a final confirm/submit/send button. If a step would do one of those, treat reaching the page with that button as completing the step. If a cookie banner appears, choose the option that rejects non-essential cookies. If the site blocks you (captcha, access denied), stop and say so in what_is_there_instead with goal_achieved false.
+"""
+
+
 def prompt_for(slug, art):
     steps = "\n".join(f"{i}. {s}" for i, s in enumerate(art["steps"], 1))
+    real = "start_url" in art
+    start = art["start_url"] if real else f"{PUBLIC_URL}/app"
+    scope = "on this website, without using its help pages" if real else "inside the app (never the /help pages)"
     return f"""You are auditing a help-centre article against the live product. The article is a promise to customers.
-
+{REAL_SITE_RULES if real else ""}
 Article: "{art['title']}"
 Goal of the article: {art['goal']}
 Steps exactly as published:
 {steps}
 
-PHASE 1, LITERAL. Go to {PUBLIC_URL}/app and follow the published steps exactly as written, one at a time. Do not improvise, search, or look for alternatives. At every step, check that the screen matches the article's words: the same menu names, button labels and the success message. Stop Phase 1 at the first step where the screen does not match the words exactly, or where an error appears. A label that is different, moved, or missing counts as a mismatch even if something similar exists.
+PHASE 1, LITERAL. Go to {start} and follow the published steps exactly as written, one at a time. Do not improvise, search, or look for alternatives. At every step, check that the screen matches the article's words: the same menu names, button labels and the success message. Stop Phase 1 at the first step where the screen does not match the words exactly, or where an error appears. A label that is different, moved, or missing counts as a mismatch even if something similar exists.
 
 IF PHASE 1 STOPPED ON AN ERROR MESSAGE after clicking the button the article names: retry that one click once. If the error appears again, stop: the goal is not achieved. Do not explore further.
 
-PHASE 2, ONLY IF PHASE 1 STOPPED ON A LABEL OR LOCATION MISMATCH. Continue from the current page and reach the goal by any route inside the app (never the /help pages), in at most 5 actions. If you reach the goal, write the corrected customer-facing steps using the exact labels you clicked, in the same style as the article. If you cannot reach it, the goal is not achieved.
+PHASE 2, ONLY IF PHASE 1 STOPPED ON A LABEL OR LOCATION MISMATCH. Continue from the current page and reach the goal by any route {scope}, in at most 5 actions. If you reach the goal, write the corrected customer-facing steps using the exact labels you clicked, in the same style as the article. If you cannot reach it, the goal is not achieved.
 
 Answer:
 - promise_kept: true only if every published step matched exactly and the success message appeared.
@@ -108,6 +118,7 @@ def run_once(sweep_id, slug, art, attempt):
     with lock:
         card.update(status="running", attempt=attempt, error=None, shot=None, thoughts=[], steps_taken=0)
         card.setdefault("t0", time.time())  # kept across the retry, so the time shown is the customer-facing total
+    handle = None
     try:
         handle = client.start_session(
             agent="h/web-surfer-flash",
@@ -124,11 +135,14 @@ def run_once(sweep_id, slug, art, attempt):
             card.update(status="running", session_id=handle.id, replay_url=replay)
         for ev in handle.stream():
             data = getattr(ev, "data", None)
-            d = data.dict() if hasattr(data, "dict") else (data or {})
+            d = data.model_dump() if hasattr(data, "model_dump") else (data or {})
             kind = d.get("kind")
             with lock:
-                if sweep["id"] != sweep_id:
-                    return
+                stale_sweep = sweep["id"] != sweep_id
+            if stale_sweep:
+                cancel(handle)
+                return
+            with lock:
                 if kind == "observation_event" and d.get("image"):
                     card["shot"] = d["image"].get("source")
                     card["page"] = (d.get("metadata") or {}).get("title")
@@ -148,8 +162,18 @@ def run_once(sweep_id, slug, art, attempt):
                 outcome = "kept" if v.promise_kept else ("stale" if v.goal_achieved else "broken")
                 card.update(status="done", outcome=outcome, verdict=v.model_dump(), secs=round(time.time() - card["t0"]))
     except Exception as e:  # a dead session must not take the sweep down
+        cancel(handle)  # free the slot: the plan allows 3 sessions at once, so an orphan would queue the retry
         with lock:
             card.update(status="error", error=f"{type(e).__name__}: {e}"[:300])
+
+
+def cancel(handle):
+    if handle is None:
+        return
+    try:
+        handle.cancel()
+    except Exception as e:  # already finished, or the network is down: nothing more to do
+        print("cancel failed:", e)
 
 
 def finish_if_done(sweep_id):
@@ -159,6 +183,14 @@ def finish_if_done(sweep_id):
         if sweep.get("recorded"):
             return
         sweep["recorded"] = True
+        if sweep.get("set") == "real":  # real sites have no planted answer: keep a dated log, not a score
+            log = json.loads(REAL_RUNS.read_text()) if REAL_RUNS.exists() else []
+            for slug, c in sweep["articles"].items():
+                log.append({"checked": time.strftime("%Y-%m-%d %H:%M"), "slug": slug, "company": c.get("company"),
+                            "article_url": c.get("article_url"), "outcome": c.get("outcome", "error"),
+                            "verdict": c.get("verdict"), "replay_url": c.get("replay_url"), "error": c.get("error")})
+            REAL_RUNS.write_text(json.dumps(log, indent=1))
+            return
         rows = {}
         original = json.loads(ARTICLES_ORIGINAL.read_text())
         for slug, c in sweep["articles"].items():
@@ -185,12 +217,13 @@ def start_recheck(slug):
     threading.Thread(target=run_article, args=(sweep["id"], slug, art), daemon=True).start()
 
 
-def start_sweep():
-    arts = load_articles()
+def start_sweep(which="demo"):
+    arts = json.loads(REAL_ARTICLES.read_text()) if which == "real" else load_articles()
     sweep_id = str(time.time())
     with lock:
-        sweep.update(id=sweep_id, started=time.time(), release=dict(release), recorded=False,
-                     articles={s: {"status": "queued", "title": a["title"], "steps": a["steps"]} for s, a in arts.items()})
+        sweep.update(id=sweep_id, started=time.time(), release=dict(release), recorded=False, set=which,
+                     articles={s: {"status": "queued", "title": a["title"], "steps": a["steps"],
+                                   "company": a.get("company"), "article_url": a.get("article_url")} for s, a in arts.items()})
     for slug, art in arts.items():
         threading.Thread(target=run_article, args=(sweep_id, slug, art), daemon=True).start()
 
@@ -322,8 +355,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(RELEASE_PAGE.replace("__BOXES__", boxes))
         if u.path == "/api/state":
             with lock:
+                arts = json.loads(REAL_ARTICLES.read_text()) if sweep.get("set") == "real" else load_articles()
                 return self.send(json.dumps({"release": release, "sweep": sweep, "runs": load_runs()[-12:],
-                                             "articles": load_articles()}), "application/json")
+                                             "articles": arts, "has_real": REAL_ARTICLES.exists()}), "application/json")
         if u.path == "/shot":
             src = q.get("src", [""])[0]
             host = urllib.parse.urlparse(src).hostname or ""
@@ -349,6 +383,13 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         n = int(self.headers.get("Content-Length") or 0)
         form = urllib.parse.parse_qs(self.rfile.read(n).decode()) if n else {}
+        # The room may ship a release; only the presenter may drive the dashboard. Hosted: the presenter sends
+        # ADMIN_TOKEN. Laptop + tunnel: tunnel traffic also arrives from localhost, so Cloudflare's header marks it.
+        if u.path.startswith("/api/"):
+            token = os.getenv("ADMIN_TOKEN")
+            allowed = (self.headers.get("X-Admin-Token") == token) if token else not self.headers.get("Cf-Connecting-Ip")
+            if not allowed:
+                return self.send('{"error":"presenter only"}', "application/json", 403)
         if u.path in ("/release", "/api/sweep", "/api/reset") and busy():
             # Changing the app under running agents would corrupt their verdicts.
             msg = "A sweep is running. Try again when it finishes."
@@ -361,7 +402,10 @@ class Handler(BaseHTTPRequestHandler):
             start_sweep()
             return self.send(RELEASE_DONE.replace("__MSG__", "Shipped. Watch the screen."))
         if u.path == "/api/sweep":
-            start_sweep()
+            which = form.get("set", ["demo"])[0]
+            if which == "real" and not REAL_ARTICLES.exists():
+                return self.send('{"error":"no real_articles.json"}', "application/json", 400)
+            start_sweep(which)
             return self.send("{}", "application/json")
         if u.path == "/api/recheck":
             slug = form.get("slug", [""])[0]
@@ -376,6 +420,9 @@ class Handler(BaseHTTPRequestHandler):
                     release[k] = False
                 sweep.update(id=None, articles={})
             return self.send("{}", "application/json")
+        if u.path in ("/api/approve", "/api/confirm") and sweep.get("set") == "real":
+            # We never publish to, or declare incidents for, someone else's product.
+            return self.send('{"error":"real-site results are drafts only"}', "application/json", 400)
         if u.path == "/api/approve":
             slug = form.get("slug", [""])[0]
             with lock:

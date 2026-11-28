@@ -1,0 +1,10 @@
+# Runs the same server on any container host (Hugging Face Spaces uses port 7860; Render sets $PORT).
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py dashboard.html articles.json articles.original.json ./
+COPY real_articles.json* ./
+ENV PORT=7860 HAI_REGION=EU
+EXPOSE 7860
+CMD ["python", "-u", "app.py"]
