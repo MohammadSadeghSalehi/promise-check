@@ -1,5 +1,0 @@
-I'll generate one 16:9 studio backdrop and save it as `backdrop.jpg`.
-
-Generating the empty studio sweep now.
-
-backdrop.jpg
