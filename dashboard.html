@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Promise Check</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--line:#2a313c;--text:#e6edf3;--mute:#8b949e;--green:#3fb950;--amber:#d29922;--red:#f85149;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif}
+header{display:flex;align-items:center;gap:18px;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:22px;margin:0}h1 small{color:var(--mute);font-weight:400;font-size:14px;margin-left:8px}
+.spacer{flex:1}button{background:#21262d;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:#06101f;font-weight:600}button.good{background:var(--green);border-color:var(--green);color:#04130a;font-weight:600}
+button.bad{background:var(--red);border-color:var(--red);color:#1a0505;font-weight:600}
+#qr{background:#fff;padding:6px;border-radius:6px}#qr img{width:84px;height:84px}
+.release{color:var(--mute);font-size:13px;max-width:360px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;padding:18px 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.kept{border-color:var(--green)}.card.stale{border-color:var(--amber)}.card.broken{border-color:var(--red)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.title{font-weight:600}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:#21262d;color:var(--mute);white-space:nowrap}
+.chip.running{color:var(--blue)}.chip.kept{background:#12361f;color:var(--green)}.chip.stale{background:#3a2c0b;color:var(--amber)}.chip.broken,.chip.error{background:#3d1214;color:var(--red)}
+.shot{width:100%;aspect-ratio:1185/900;object-fit:cover;object-position:top;border-radius:8px;background:#0b0d11;border:1px solid var(--line)}
+.thought{font-size:13px;color:var(--mute);min-height:38px}
+ol{margin:0;padding-left:20px}li.bad{color:var(--red);text-decoration:line-through}li.new{color:var(--green)}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px}.box h4{margin:0 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.incident{border-color:var(--red);background:#1c0f10}
+.row{display:flex;gap:8px;flex-wrap:wrap}a{color:var(--blue)}
+section{padding:0 22px 26px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.score{font-size:18px;font-weight:600}.ok{color:var(--green)}.no{color:var(--red)}
+@media (max-width:600px){header,main,section{padding-left:16px;padding-right:16px}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Promise Check<small>your help centre, run as a test suite</small></h1>
+  <div class="release" id="release"></div></div>
+  <div class="spacer"></div>
+  <div id="qr" title="Scan to ship a release"></div>
+  <div class="row">
+    <button class="primary" onclick="post('/api/sweep')">Run sweep</button>
+    <button onclick="post('/api/reset')">Reset demo</button>
+    <button id="sound" onclick="enableSound()">Enable sound</button>
+  </div>
+</header>
+<main id="cards"></main>
+<section>
+  <div class="top"><h3>Run history</h3><div class="score" id="score"></div></div>
+  <table><thead><tr><th>Time</th><th>Release</th><th>Pause</th><th>Cancel</th><th>Address</th><th>Duration</th></tr></thead><tbody id="runs"></tbody></table>
+</section>
+<script>
+const PUBLIC_URL = "__PUBLIC_URL__";
+new QRCode(document.getElementById("qr"), {text: PUBLIC_URL + "/release", width: 84, height: 84});
+let soundOn = false, spoken = new Set();
+function enableSound(){ soundOn = true; document.getElementById("sound").textContent = "Sound on"; }
+function speak(text){ if (soundOn) new Audio("/tts?text=" + encodeURIComponent(text)).play().catch(()=>{}); }
+async function post(url, body){ await fetch(url, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: body || ""}); tick(); }
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LABEL = {queued:"Queued", running:"Following the article…", kept:"Promise kept", stale:"Article is stale", broken:"Journey is broken", error:"Session error"};
+const NAMES = {rename_cancel:"Cancel renamed and moved", move_address:"Address moved to Settings", break_pause:"Pause bug shipped"};
+
+function card(slug, c, art){
+  const state = c.status === "done" ? c.outcome : c.status, v = c.verdict || {};
+  const shot = c.shot ? `<img class="shot" src="/shot?src=${encodeURIComponent(c.shot)}">` : `<div class="shot"></div>`;
+  const failIdx = (v.failed_step || 0) - 1;
+  const steps = (c.steps || []).map((s, i) => `<li class="${state !== "kept" && c.status === "done" && i === failIdx ? "bad" : ""}">${esc(s)}</li>`).join("");
+  let extra = "";
+  if (c.status === "done" && state !== "kept") {
+    extra += `<div class="box"><h4>Where the promise broke</h4>Step ${esc(v.failed_step)} says: <b>${esc(v.expected_text)}</b><br>On screen instead: ${esc(v.what_is_there_instead)}</div>`;
+  }
+  if (state === "stale") {
+    const fixed = (v.corrected_steps || []).map(s => `<li class="new">${esc(s)}</li>`).join("");
+    const done = c.decision ? `<b class="${c.decision === "approved" ? "ok" : "no"}">Correction ${c.decision}${c.decision === "approved" ? ": live help centre updated" : ""}</b>` :
+      `<div class="row"><button class="good" onclick="post('/api/approve','slug=${slug}')">Approve correction</button><button onclick="post('/api/reject','slug=${slug}')">Reject</button></div>`;
+    extra += `<div class="cols"><div class="box"><h4>Published</h4><ol>${steps}</ol></div><div class="box"><h4>Verified correction</h4><ol>${fixed}</ol></div></div>${done}`;
+  } else {
+    extra += `<div class="box"><h4>Published steps</h4><ol>${steps}</ol></div>`;
+  }
+  if (state === "broken") {
+    const done = c.decision ? `<b class="${c.decision === "confirmed" ? "no" : ""}">Incident ${c.decision}</b>` :
+      `<div class="row"><button class="bad" onclick="post('/api/confirm','slug=${slug}')">Declare incident</button><button onclick="post('/api/dismiss','slug=${slug}')">Dismiss</button></div>`;
+    extra += `<div class="box incident"><h4>Proposed incident · severity 2</h4><b>Customers cannot ${esc(art?.goal || slug)}</b><br>
+      Found by Promise Check after the latest release. Customer tickets so far: <b>0</b>.<br>Evidence: failing step, screenshot, ${c.replay_url ? `<a href="${c.replay_url}" target="_blank">agent replay</a>` : "agent replay"}.</div>${done}`;
+  }
+  if (c.status === "error") extra += `<div class="box incident">${esc(c.error)}</div>`;
+  return `<div class="card ${state}"><div class="top"><div class="title">${esc(c.title)}</div><span class="chip ${state}">${LABEL[state] || state}${c.steps_taken ? " · " + c.steps_taken + " actions" : ""}</span></div>
+    ${shot}<div class="thought">${esc(c.thought || (c.page ? "On: " + c.page : ""))}</div>${extra}</div>`;
+}
+
+async function tick(){
+  let s; try { s = await (await fetch("/api/state")).json(); } catch { return; }
+  const on = Object.entries(s.release).filter(([,v]) => v).map(([k]) => NAMES[k]);
+  document.getElementById("release").textContent = "Live release: " + (on.length ? on.join(" · ") : "no changes");
+  const arts = s.sweep.articles || {};
+  document.getElementById("cards").innerHTML = Object.keys(arts).length
+    ? Object.entries(arts).map(([slug, c]) => card(slug, c, s.articles[slug])).join("")
+    : `<div class="card"><div class="title">Waiting for a release</div><div class="thought">Scan the code to ship a change to Brewbox, or press Run sweep.</div></div>`;
+  for (const [slug, c] of Object.entries(arts)) {
+    const k = s.sweep.id + slug;
+    if (c.outcome === "broken" && !spoken.has(k)) { spoken.add(k); speak(`Promise Check alert. Customers cannot ${s.articles[slug]?.goal || slug}. No customer has reported it yet.`); }
+  }
+  let right = 0, total = 0;
+  document.getElementById("runs").innerHTML = s.runs.slice().reverse().map(r => {
+    const cell = slug => { const a = r.articles[slug]; if (!a) return "<td>–</td>"; total++; const ok = a.want === a.got; if (ok) right++;
+      return `<td class="${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${a.got}${ok ? "" : " (expected " + a.want + ")"}</td>`; };
+    const rel = Object.entries(r.release).filter(([,v]) => v).map(([k]) => NAMES[k]).join(", ") || "no changes";
+    const secs = Math.max(...Object.values(r.articles).map(a => a.secs));
+    return `<tr><td>${r.at}</td><td>${esc(rel)}</td>${cell("how-to-pause")}${cell("how-to-cancel")}${cell("change-address")}<td>${secs}s</td></tr>`;
+  }).join("");
+  document.getElementById("score").textContent = total ? `${right}/${total} verdicts correct` : "";
+}
+tick(); setInterval(tick, 1500);
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.env
+.venv/
+*.log
+__pycache__/
+runs.json
+*.err
+astra*.md
+grok.md
+brief*.md
+plan_v2.md
+PLAN_witness_fallback.md
+PLAN.md

@@ -1,0 +1,31 @@
+{
+  "how-to-pause": {
+    "title": "How to pause your subscription",
+    "goal": "pause the Brewbox subscription for 2 weeks",
+    "steps": [
+      "Click Account in the top menu.",
+      "Click the 'Pause subscription' button.",
+      "Choose '2 weeks'.",
+      "Click 'Confirm pause'. You will see 'Your subscription is paused'."
+    ]
+  },
+  "how-to-cancel": {
+    "title": "How to cancel your subscription",
+    "goal": "cancel the Brewbox subscription",
+    "steps": [
+      "Click Account in the top menu.",
+      "Click the 'Cancel subscription' button.",
+      "Click 'Yes, cancel'. You will see 'Your subscription has been cancelled'."
+    ]
+  },
+  "change-address": {
+    "title": "How to change your delivery address",
+    "goal": "change the delivery postcode to E1 6AN",
+    "steps": [
+      "Click Account in the top menu.",
+      "Under 'Delivery address', click 'Change delivery address'.",
+      "Type your new postcode into the Postcode box.",
+      "Click 'Save address'. You will see 'Address updated'."
+    ]
+  }
+}
