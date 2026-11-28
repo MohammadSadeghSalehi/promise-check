@@ -114,7 +114,7 @@ async function post(url, body){
   tick();
 }
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const LABEL = {queued:"Queued", running:"Following the article", kept:"Promise kept", stale:"Article is stale", broken:"Journey is broken", error:"Session error"};
+const LABEL = {queued:"Queued", running:"Following the article", kept:"Promise kept", stale:"Article is stale", broken:"Journey is broken", blocked:"Site blocked the agent", error:"Session error"};
 const NAMES = {rename_cancel:"Cancel renamed", move_address:"Address moved", break_pause:"Pause bug"};
 
 let REAL = false;
@@ -126,7 +126,9 @@ function card(slug, c, art){
   const steps = (c.steps || []).map((s, i) => `<li class="${done && state !== "kept" && i === failIdx ? "bad" : ""}">${esc(s)}</li>`).join("");
   const thoughts = (c.thoughts || []).map(t => `<li>${esc(t)}</li>`).join("") || (c.page ? `<li>On ${esc(c.page)}</li>` : "");
   let extra = "";
-  if (done && state !== "kept")
+  if (state === "blocked")
+    extra += `<div class="box"><h4>No verdict</h4>${esc(v.what_is_there_instead)}<br>The agent stops at bot checks and never tries to get past them.</div>`;
+  else if (done && state !== "kept")
     extra += `<div class="box"><h4>Where the promise broke</h4>Step ${esc(v.failed_step)} says <b>${esc(v.expected_text)}</b><br>The screen shows: ${esc(v.what_is_there_instead)}</div>`;
   if (state === "stale") {
     const fixed = (v.corrected_steps || []).map(s => `<li class="new">${esc(s)}</li>`).join("");

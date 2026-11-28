@@ -69,6 +69,7 @@ class Verdict(BaseModel):
     what_is_there_instead: str | None
     goal_achieved: bool
     corrected_steps: list[str]
+    site_blocked: bool = False  # a captcha or access-denied wall: says nothing about the article
 
 
 REAL_SITE_RULES = """
@@ -102,7 +103,8 @@ Answer:
 - expected_text: what the article says at that step.
 - what_is_there_instead: what the screen actually showed there.
 - goal_achieved: whether the goal was reached in either phase.
-- corrected_steps: the working steps if Phase 2 reached the goal, otherwise an empty list."""
+- corrected_steps: the working steps if Phase 2 reached the goal, otherwise an empty list.
+- site_blocked: true only if a captcha, "access denied" or bot-check page stopped you. Never try to solve or get around it."""
 
 
 def run_article(sweep_id, slug, art):
@@ -158,6 +160,8 @@ def run_once(sweep_id, slug, art, attempt):
         with lock:
             if v is None:
                 card.update(status="error", error=result.error or f"no verdict ({result.status})")
+            elif v.site_blocked:
+                card.update(status="done", outcome="blocked", verdict=v.model_dump(), secs=round(time.time() - card["t0"]))
             elif not v.promise_kept and v.goal_achieved and not v.corrected_steps:
                 card.update(status="error", error="agent reached the goal but returned no corrected steps")
             else:

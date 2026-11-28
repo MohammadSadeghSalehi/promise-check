@@ -44,3 +44,14 @@ On real sites, the agent's raw verdict needs a human read before it's quoted. Th
 - **Live site today:** the store page shows the address, opening hours and phone number directly, with "Get directions and map". There is no "More information" button. See `sains_05.png`.
 - **Fair wording:** "Instructions customers read in 2023 would not work today; the page has since been redesigned." Today the page arguably needs fewer steps.
 - **Agent replay:** https://platform.hcompany.ai/agents/sessions/f3e388fa-bfb6-4790-882e-13d81a27fb32
+
+## Holland & Barrett: "How do I check stock in store?"
+
+- **Verdict: stale wording, minor.** The article says "Click on 'Store availability'"; the button reads "Check store availability". It still contains the article's words, so customers would find it. List it, don't headline it.
+- **Agent replay:** https://platform.hcompany.ai/agents/sessions/edc89cad-2636-4fe7-90f7-1865c4d2186d
+
+## Blocked by the site (no verdict)
+
+- **UNIQLO UK:** "Access Denied" page served to the cloud browser.
+- **Skyscanner:** "Are you a person or a robot?" press-and-hold check. The agent stopped and did not try to get past it.
+- These are bot protection, not product faults. Promise Check now reports them as **blocked**, separately from broken.
