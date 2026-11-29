@@ -6,7 +6,15 @@
 
 <p align="center"><b>Your help centre is a test suite nobody runs. Promise Check runs it.</b></p>
 
+<p align="center"><i>Multimodal docs QA for CI: computer-use agents test your help articles, video guides and phone scripts against the live product, and flag what a release broke.</i></p>
+
+<table align="center"><tr>
+  <td><img src="docs/medal-2nd.png" width="96" alt="Silver medal for second place"></td>
+  <td><b>🥈 2nd place</b><br>H Company Computer Use Agents Hackathon<br>London, 28 November 2026</td>
+</tr></table>
+
 <p align="center">
+  <img alt="2nd place, H Company hackathon London" src="https://img.shields.io/badge/%F0%9F%A5%88%202nd%20place-H%20Company%20hackathon%2C%20London-C0C0C8?style=flat-square">
   <a href="https://promise-check.onrender.com"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-promise--check.onrender.com-B8A6FF?style=flat-square"></a>
   <a href="video/demo/promise-check-demo.mp4"><img alt="Demo: a real run" src="https://img.shields.io/badge/demo-real%20run%2C%202%3A00-FFB020?style=flat-square"></a>
   <a href="video/launch/promise-check-launch.mp4"><img alt="Launch film" src="https://img.shields.io/badge/launch%20film-58%20s-D4FF3A?style=flat-square"></a>
@@ -78,9 +86,27 @@ We also ran it read-only on published articles from real companies: no sign-in, 
 
 These are small wording drifts, not outages. National Rail and Deutsche Bahn articles checked out as correct. Where the agent got a verdict wrong, or a site blocked it, that's recorded too: see [evidence/FINDINGS.md](evidence/FINDINGS.md).
 
-## Where it goes
+## Where it goes: multimodal docs QA in CI
 
-**Continuous testing for customer instructions:** automatic, agentic, multimodal QA for docs and user guides. Every deploy already runs unit tests. Next, Promise Check runs the customer's instructions too: a deploy webhook sweeps help articles, video guides, support-line scripts and chatbot answers, in every language, against staging. A broken promise fails the build like a failing test, fixes land as Zendesk drafts, and incidents open in incident.io for one click. Login-protected journeys run through H's saved browser profiles.
+Every deploy already runs unit tests, but nothing tests the instructions customers actually follow. Promise Check becomes a CI step for them: **automatic, agentic, multimodal QA for docs and user guides.**
+
+```mermaid
+flowchart LR
+    D[Deploy to staging] --> W[Webhook]
+    W --> P[Promise Check sweep<br/>articles · video guides · phone scripts<br/>chatbot answers · every language]
+    P -->|all promises kept| G[✅ Build passes]
+    P -->|article stale| Z[Fix drafted in Zendesk<br/>person approves]
+    P -->|journey broken| X[❌ Build fails<br/>incident opened in incident.io]
+```
+
+| Today (working, in this repo) | Next (the CI product) |
+|---|---|
+| Sweep runs when someone ships a release | A deploy webhook runs it on every staging build |
+| Help articles, video guides and a support-line answer | Every format, including chatbot answers, in every locale |
+| A person approves fixes in the dashboard | Fixes land as Zendesk drafts; a broken promise fails the build like a failing test |
+| Public pages only | Login-protected journeys through H's saved browser profiles |
+
+A help article is prose for a person looking at a screen, with no selectors, so only an agent that uses the product can test it. That makes the help centre a test suite that already exists and that nobody runs.
 
 ## Run it
 
@@ -122,4 +148,4 @@ Open `http://localhost:8000/` for the landing page, or `http://localhost:8000/li
 
 - [H Company Agents API](https://hcompany.ai/agents-api): Holo computer-use agents in a cloud browser, with structured verdicts and live screenshots
 - [ElevenLabs](https://elevenlabs.io): Scribe speech-to-text, text-to-speech for re-recorded guides and alerts, and the film's voice and score
-- Built in a day at the H Company Computer Use Agents Hackathon, London, 28 November 2026
+- Built in a day at the H Company Computer Use Agents Hackathon, London, 28 November 2026, where it won **2nd place**
