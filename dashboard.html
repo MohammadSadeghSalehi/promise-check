@@ -309,6 +309,7 @@ async function post(url, body, btn){
   else if (r.status === 409) notice = "Agents are mid-run. Try again when they finish.";
   else if (r.status === 423) notice = "A live demo is running on stage. Try again in a few minutes.";
   else if (r.status === 403) notice = "That control is for the presenter during the live demo.";
+  else if (r.status === 503) notice = (await r.json().catch(() => ({}))).error || "Live runs are switched off here.";
   else if (!r.ok) notice = "That didn't work (" + r.status + ").";
   else notice = "";
   if (btn && !r?.ok) btn.disabled = false;

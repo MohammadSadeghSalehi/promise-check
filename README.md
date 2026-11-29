@@ -64,7 +64,9 @@ A help article is prose written for a person looking at a screen. There's no sel
 
 **Sandbox record:** 36 of 36 verdicts correct across 12 secret releases, scored automatically against each release's hidden answer key (one automatic retry allowed per article).
 
-**Try it yourself:** open the [live demo](https://promise-check.onrender.com), press **Try it live**, then **Ship a release**, tick any changes, then watch three agents work and press **Approve** or **Declare** yourself. No login.
+**Try it yourself:** the [hosted copy](https://promise-check.onrender.com) shows the product, the dashboard and the real-site findings, but live agent runs are switched off there now that the hackathon is over, so it spends no one's credits. Watch the [2-minute real run](video/demo/promise-check-demo.mp4), or [run it yourself](#run-it) with your own H Company API key: press **Ship a release**, tick any changes, watch three agents work, then press **Approve** or **Declare**.
+
+With no `HAI_API_KEY` set, the server still starts and serves everything, and any attempt to run agents points visitors to this repo.
 
 <p align="center"><img src="docs/dashboard.jpg" width="820" alt="Promise Check dashboard with verdict bands, the hidden-then-revealed answer key, and the published versus fixed steps"></p>
 

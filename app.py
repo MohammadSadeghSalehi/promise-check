@@ -37,7 +37,8 @@ GUIDES_ORIGINAL = ROOT / "guides.original.json"
 if not ARTICLES_ORIGINAL.exists():
     shutil.copy(ARTICLES, ARTICLES_ORIGINAL)
 
-client = Client(environment=HaiAgentsEnvironment[os.getenv("HAI_REGION", "EU")])
+# No key: the site still serves, and live runs are switched off (see live_runs).
+client = Client(environment=HaiAgentsEnvironment[os.getenv("HAI_REGION", "EU")]) if os.getenv("HAI_API_KEY") else None
 
 # ---------------------------------------------------------------- state
 lock = threading.Lock()
@@ -383,6 +384,17 @@ button{width:100%;margin-top:14px;padding:17px;font:600 1.1rem system-ui;border:
 .done{font-size:1.6rem;line-height:1.2;letter-spacing:-.02em;margin-top:24vh;text-align:center}.done p{font-size:1.05rem;letter-spacing:0;margin:1rem auto 0;max-width:30ch}.done a{display:inline-block;margin-top:1.1rem;color:var(--lilac);font-size:1rem}.done a.watch{margin-top:1.8rem;padding:14px 26px;border-radius:14px;background:var(--lilac);color:#140f24;font-weight:600;text-decoration:none}</style>"""
 RELEASE_PAGE = PHONE_STYLE + """<title>Ship a release</title><h2>Ship a secret release to Brewbox</h2><p>Pick any changes, or none. The agents don't know what you chose.</p><form method=post action=/release>__BOXES__<button>Ship secret release</button></form>"""
 RELEASE_DONE = PHONE_STYLE + """<title>Release</title><div class=done>__MSG__</div>"""
+# Without an H key (the public copy after the hackathon) nobody's credits can be spent: point people to the repo instead.
+NO_KEY_MSG = ("Live agent runs are switched off on this public copy, so it never spends anyone's credits. "
+              "To run it, deploy it from the repo with your own H Company API key: github.com/MohammadSadeghSalehi/promise-check")
+NO_KEY_PAGE = RELEASE_DONE.replace("__MSG__", "Live runs are switched off here.<p>This public copy doesn't run agents, so it never spends anyone's credits. "
+              "Deploy it from the repo with your own H Company API key, or watch a real run in the demo video.</p>"
+              "<a href=https://github.com/MohammadSadeghSalehi/promise-check class=watch>Get the code</a><br>"
+              "<a href=https://github.com/MohammadSadeghSalehi/promise-check/blob/main/video/demo/promise-check-demo.mp4>Watch the 2-minute real run</a>")
+
+
+def live_runs():
+    return bool(os.getenv("HAI_API_KEY"))
 
 
 # ---------------------------------------------------------------- HTTP
@@ -452,8 +464,10 @@ class Handler(BaseHTTPRequestHandler):
         if u.path.startswith("/help"):
             out = help_route(u.path)
             return self.send(out) if out else self.send("not found", code=404)
+        if u.path == "/release" and not live_runs():
+            return self.send(NO_KEY_PAGE)
         if u.path == "/release":
-            boxes = "".join(f"<label><input type=checkbox name={k}>{html.escape(v)}</label>" for k, v in RELEASE_LABELS.items())
+            boxes ="".join(f"<label><input type=checkbox name={k}>{html.escape(v)}</label>" for k, v in RELEASE_LABELS.items())
             return self.send(RELEASE_PAGE.replace("__BOXES__", boxes))
         if u.path == "/api/state":
             with lock:
@@ -525,6 +539,9 @@ class Handler(BaseHTTPRequestHandler):
             msg = "A live demo is running on stage. Try again in a few minutes."
             return self.send(RELEASE_DONE.replace("__MSG__", msg) if u.path == "/release" else json.dumps({"error": msg}),
                              "text/html; charset=utf-8" if u.path == "/release" else "application/json", 423)
+        if u.path in ("/release", "/api/sweep", "/api/recheck") and not live_runs():
+            return self.send(NO_KEY_PAGE if u.path == "/release" else json.dumps({"error": NO_KEY_MSG}),
+                             "text/html; charset=utf-8" if u.path == "/release" else "application/json", 503)
         if u.path == "/api/guests":
             guests["paused"] = not guests["paused"]
             return self.send(json.dumps(guests), "application/json")
