@@ -10,7 +10,7 @@
 
 <table align="center"><tr>
   <td><img src="docs/medal-2nd.png" width="96" alt="Silver medal for second place"></td>
-  <td><b>🥈 2nd place</b><br>H Company Computer Use Agents Hackathon<br>London, 28 November 2026</td>
+  <td><b>🥈 2nd place</b><br><a href="https://showcase.hcompany.ai/">H Company Computer Use Agents Hackathon</a><br>London, 28 November 2026 · <a href="https://showcase.hcompany.ai/p/gh-mohammadsadeghsalehi-promise-check/">our showcase entry</a></td>
 </tr></table>
 
 <p align="center">
@@ -143,6 +143,22 @@ Open `http://localhost:8000/` for the landing page, or `http://localhost:8000/li
 | `evidence/` | Real-site findings, screenshots and the full log of what was and wasn't trusted |
 | `video/launch/` | The launch film: `film.html` renders every frame from code, plus the voice-over, score and render scripts |
 | `docs/` | Pitch script, submission text and the X post |
+
+## Sponsors
+
+<p align="center">
+  <a href="https://hcompany.ai"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logos/h-logo-white.svg">
+    <img src="assets/logos/h-logo-dark.svg" height="44" alt="H Company">
+  </picture></a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://elevenlabs.io"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logos/elevenlabs-logo-white.svg">
+    <img src="assets/logos/elevenlabs-logo-dark.svg" height="28" alt="ElevenLabs">
+  </picture></a>
+</p>
+
+Built with [H Company](https://hcompany.ai)'s computer-use agents and [ElevenLabs](https://elevenlabs.io) voice, at the [H Company Computer Use Agents Hackathon](https://showcase.hcompany.ai/) in London ([our entry](https://showcase.hcompany.ai/p/gh-mohammadsadeghsalehi-promise-check/)).
 
 ## Built with
 
