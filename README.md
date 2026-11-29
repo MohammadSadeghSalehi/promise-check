@@ -10,7 +10,7 @@
 
 <table align="center"><tr>
   <td><img src="docs/medal-2nd.png" width="96" alt="Silver medal for second place"></td>
-  <td><b>🥈 2nd place</b><br><a href="https://showcase.hcompany.ai/">H Company Computer Use Agents Hackathon</a><br>London, 28 November 2026 · <a href="https://showcase.hcompany.ai/p/gh-mohammadsadeghsalehi-promise-check/">our showcase entry</a></td>
+  <td><b>🥈 2nd place</b><br><a href="https://www.encodeclub.com/my-programmes/hcompany-computer-use-agents-hackathon-london">H Company Computer Use Agents Hackathon</a><br>London, 28 November 2026 · <a href="https://showcase.hcompany.ai/p/gh-mohammadsadeghsalehi-promise-check/">our showcase entry</a></td>
 </tr></table>
 
 <p align="center">
@@ -160,10 +160,10 @@ Open `http://localhost:8000/` for the landing page, or `http://localhost:8000/li
   </picture></a>
 </p>
 
-Built with [H Company](https://hcompany.ai)'s computer-use agents and [ElevenLabs](https://elevenlabs.io) voice, at the [H Company Computer Use Agents Hackathon](https://showcase.hcompany.ai/) in London ([our entry](https://showcase.hcompany.ai/p/gh-mohammadsadeghsalehi-promise-check/)).
+Built with [H Company](https://hcompany.ai)'s computer-use agents and [ElevenLabs](https://elevenlabs.io) voice, at the [H Company Computer Use Agents Hackathon](https://www.encodeclub.com/my-programmes/hcompany-computer-use-agents-hackathon-london) in London ([our entry](https://showcase.hcompany.ai/p/gh-mohammadsadeghsalehi-promise-check/)).
 
 ## Built with
 
 - [H Company Agents API](https://hcompany.ai/agents-api): Holo computer-use agents in a cloud browser, with structured verdicts and live screenshots
 - [ElevenLabs](https://elevenlabs.io): Scribe speech-to-text, text-to-speech for re-recorded guides and alerts, and the film's voice and score
-- Built in a day at the H Company Computer Use Agents Hackathon, London, 28 November 2026, where it won **2nd place**
+- Built in a day at the [H Company Computer Use Agents Hackathon](https://www.encodeclub.com/my-programmes/hcompany-computer-use-agents-hackathon-london), London, 28 November 2026, where it won **2nd place**
